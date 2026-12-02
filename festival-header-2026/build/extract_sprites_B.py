@@ -146,7 +146,22 @@ plate=row_fill(img.astype(np.float32),cutd).astype(np.uint8)
 r0=B(722,96,1212,152)
 reg=plate[r0[1]:r0[3],r0[0]:r0[2]]
 white=(reg.min(axis=2)>=225)
-reg[white]=np.array(gray[::-1],np.uint8)
+gb=np.array(gray[::-1],np.uint8)
+reg[white]=gb
+reg[np.abs(reg.astype(int)-gb.astype(int)).max(axis=2)>8]=gb   # 連舊膠囊邊緣的淡邊一起清掉
+# 底圖上烤死的雪花點：小白圓（面積小、不在 Logo 範圍）整顆擦掉，改由程式畫動態雪
+Wp=(plate.min(axis=2)>=225).astype(np.uint8)
+nW,labW,stW,_=cv2.connectedComponentsWithStats(Wp,connectivity=8)
+logo=B(392,54,602,134)
+removed=0
+for i in range(1,nW):
+    x,y,w,h,a=stW[i]
+    if a<1800 and y+h<166*S and not (x<logo[2] and x+w>logo[0] and y<logo[3] and y+h>logo[1]) and w<60 and h<60:
+        m=(labW==i)
+        # 避開和大白弧／白帶相連的（它們面積大，本來就不會進來）
+        plate[cv2.dilate(m.astype(np.uint8),np.ones((3,3),np.uint8)).astype(bool)]=np.array(gray[::-1],np.uint8)
+        removed+=1
+print('baked snow dots removed',removed)
 # 設計稿左緣有 2.5px 灰縫（白弧沒貼到邊）：把縫補成白
 for y in range(plate.shape[0]):
     if plate[y,8].min()>=250: plate[y,:8]=255

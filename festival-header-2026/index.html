@@ -171,6 +171,15 @@ function tick(){
 /* ===== 動效 ===== */
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fx=$('fx'),cx=fx.getContext('2d');
+/* 滑鼠互動：座標換成 1541 寬的設計稿座標；vx/vy 是游標速度（px/秒） */
+const PTR={x:-999,y:-999,vx:0,vy:0,in:false,_t:0};
+hd.addEventListener('pointermove',e=>{
+  const r=hd.getBoundingClientRect(),u=1541/r.width,x=(e.clientX-r.left)*u,y=(e.clientY-r.top)*u,now=performance.now();
+  const dt=Math.max(8,now-PTR._t)/1000;
+  PTR.vx=PTR._t?(x-PTR.x)/dt:0;PTR.vy=PTR._t?(y-PTR.y)/dt:0;PTR.x=x;PTR.y=y;PTR.in=true;PTR._t=now;
+});
+hd.addEventListener('pointerleave',()=>{PTR.in=false;PTR.vx=PTR.vy=0;PTR._t=0;PTR.x=PTR.y=-999});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let stopFx=null;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function fitCanvas(){const r=devicePixelRatio||1;fx.width=Math.round(hd.clientWidth*r);fx.height=Math.round(hd.clientHeight*r)}
@@ -231,38 +240,69 @@ const SCENES={
     snow(t,dt)};
  },
  /* 聖誕 B：飄雪（灰藍天幕區） */
- 'xmas-B':()=>{const snow=makeSnow(110);return (t,dt)=>{drawSpritesB(t);snow(t,dt)}}
+ 'xmas-B':()=>{const snow=makeSnow(250);return (t,dt)=>{drawSpritesB(t,dt);snow(t,dt)}}
 };
 
 /* 飄雪（只畫在天幕區 y<166，不蓋導覽帶） */
 function makeSnow(n){
-  const fl=Array.from({length:n},()=>({x:rnd(0,1541),y:rnd(0,168),r:rnd(1.1,3.4),v:rnd(10,30),w:rnd(.4,1.4),p:rnd(0,6.28)}));
+  const fl=Array.from({length:n},()=>{const big=Math.random()<.12,r=big?rnd(2.8,4.6):rnd(.9,2.3);return{x:rnd(0,1541),y:rnd(0,168),r,v:(big?rnd(26,40):rnd(10,28)),w:rnd(.4,1.4),p:rnd(0,6.28)}});
   return (t,dt)=>{
     cx.save();cx.beginPath();cx.rect(0,0,1541,166);cx.clip();cx.fillStyle='#fff';
     for(const f of fl){f.y+=f.v*dt;if(f.y>170){f.y=-4;f.x=rnd(0,1541)}
-      cx.globalAlpha=.55+.4*(f.r/3.4);cx.beginPath();cx.arc(f.x+Math.sin(t*f.w+f.p)*10,f.y,f.r,0,7);cx.fill()}
+      if(PTR.in){const dx=f.x-PTR.x,dy=f.y-PTR.y,d=Math.hypot(dx,dy);if(d<80&&d>.1){const p=(80-d)/80;f.x+=dx/d*p*220*dt;f.y+=dy/d*p*120*dt}}   // 游標會把雪吹開
+      cx.globalAlpha=.6+.35*Math.min(1,f.r/3.4);cx.beginPath();cx.arc(f.x+Math.sin(t*f.w+f.p)*10,f.y,f.r,0,7);cx.fill()}
     cx.restore();cx.globalAlpha=1};
 }
 
 /* 聖誕 A 的拆層物件：字（逐字起伏＋輪閃）、禮物（依序晃動）、右上吊球（鐘擺） */
-let SPR=null,SPRB=null;
+let SPR=null,SPRB=null,VEC=null;
 function loadOne(url){
   return fetch(url).then(r=>r.json()).then(list=>Promise.all(list.map(s=>new Promise(ok=>{const im=new Image();im.onload=()=>{s.img=im;ok(s)};im.onerror=()=>ok(s);im.src=s.src})))).catch(()=>[]);
 }
 function loadSprites(){
-  return Promise.all([loadOne('out/sprites/xmasA.json'),loadOne('out/sprites/xmasB.json')]).then(r=>{SPR=r[0];SPRB=r[1]});
+  return Promise.all([loadOne('out/sprites/xmasA.json'),loadOne('out/sprites/xmasB.json'),loadOne('out/vector/xmasB_vector.json')]).then(r=>{SPR=r[0];SPRB=r[1].filter(s=>s.kind!=='tree'&&s.kind!=='houses');VEC=r[2]});
 }
 /* 聖誕 B：樹搖曳、小白樹上下波浪、房子高矮 Q 彈（切條波）、雪人眨眼＋轉頭 */
-function drawSpritesB(t){
+const SPG={};   // 彈簧狀態：樹的角度、房子的彈跳、雪人轉頭
+function spring(key){return SPG[key]||(SPG[key]={a:0,v:0,in:false})}
+function stepSpring(s,k,c,dt){s.v+=(-k*s.a-c*s.v)*dt;s.a+=s.v*dt}
+function drawSpritesB(t,dt){
+  dt=dt||1/60;
   if(!SPRB)return;
   cx.save();
+  // 房子（向量拆出，每間獨立）：由底端往上一高一矮、帶一點左右擠壓＝Q 彈；膠囊畫在上面蓋住房子底部
+  if(VEC){
+    VEC.filter(s=>s.name.startsWith('house')&&s.img).forEach((s,i)=>{
+      const sp=spring('h'+i), hit=PTR.in&&PTR.x>s.x&&PTR.x<s.x+s.w&&PTR.y>s.y-4&&PTR.y<s.y+s.h;
+      if(hit&&!sp.in)sp.v+=9;            // 游標剛碰到這間：彈一下
+      sp.in=hit; stepSpring(sp,170,9,dt);
+      const k=1+.09*Math.sin(t*3.0-i*.62)+.035*Math.sin(t*5.3-i*1.1)+sp.a*.16, sx=1-(k-1)*.45;
+      cx.save();cx.translate(s.x+s.w/2,s.y+s.h);cx.scale(sx,k);cx.drawImage(s.img,-s.w/2,-s.h,s.w,s.h);cx.restore();
+    });
+  }
   // 跑馬燈膠囊（縮小版，x775–1172，與房子同寬）
   cx.fillStyle='#fff';cx.beginPath();cx.roundRect(775,99,397,34,17);cx.fill();
-  // 小白樹鋪滿地面（x617–1316，每 19.5 一棵），由地面往上伸縮成波浪
+  // 兩棵樹（向量拆出，各自完整）：同相位小幅搖曳，繞樹幹底端
+  if(VEC){
+    [['tree_big',288.5,194],['tree_small',348.5,198]].forEach(([nm,px,py])=>{
+      const s=VEC.find(v=>v.name===nm);if(!s||!s.img)return;
+      const sp=spring(nm);
+      if(PTR.in&&PTR.x>s.x-6&&PTR.x<s.x+s.w+6&&PTR.y>s.y&&PTR.y<s.y+s.h){
+        const top=1-clamp((PTR.y-s.y)/s.h,0,1);                 // 越靠近樹頂，被撥得越大
+        sp.v+=clamp(PTR.vx,-1200,1200)*.00020*(.35+top)*(dt*60);
+      }
+      stepSpring(sp,90,4,dt);
+      const rot=Math.sin(t*1.15)*.05+clamp(sp.a,-.16,.16);      // 搖曳加大到約 ±3°，再加上滑鼠撥動（最多再 ±9°）
+      cx.save();cx.translate(px,py);cx.rotate(rot);cx.drawImage(s.img,s.x-px,s.y-py,s.w,s.h);cx.restore();
+    });
+  }
   const wt=SPRB.find(s=>s.kind==='wtree'&&s.img);
   if(wt){const n=Math.round((1316-617)/19.5);
     for(let i=0;i<=n;i++){const sy=1+.16*Math.sin(t*3.1-i*.55),h2=wt.h*sy;cx.drawImage(wt.img,617+i*19.5,168.5-h2,wt.w,h2)}}
-  const turn=Math.sin(t*.9)*2.4;                      // 轉頭：五官左右平移（1541 座標）
+  const tsp=spring('turn');
+  const target=PTR.in?clamp((PTR.x-1408)/110,-1,1)*3.6:Math.sin(t*.9)*2.4;   // 游標在標頭上：看向游標
+  tsp.a+=(target-tsp.a)*Math.min(1,dt*7);
+  const turn=tsp.a;
   const bp=t%3.8, blink=bp>3.55?Math.sin((bp-3.55)/.25*Math.PI):0;   // 約每 3.8 秒眨一次
   for(const s of SPRB){
     if(!s.img)continue;
