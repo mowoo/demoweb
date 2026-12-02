@@ -72,6 +72,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft
 </div>
 <section class="brief" id="brief"></section>
 <script src="brief.js"></script>
+<script src="motion2.js"></script>
 <script>
 const NAV=['生活','客庄','美食旅遊','影音','投票','話題','論壇','要聞','專題','國際','新聞學客語'];
 const HEADLINES=['【示意】縣市長選後首週　客庄議題進入施政盤點','【示意】客語認證報名開跑　線上課程同步開放','【示意】新年度客家文化活動一覽　揭開序幕','【示意】聖誕節市集走進客庄　在地小農限定登場'];
@@ -79,19 +80,19 @@ const T_NEW=new Date('2027-01-01T00:00:00+08:00');
 
 /* 各案設定：座標都是設計稿 1541 寬的座標 */
 const D=[
- {k:'ny-A',name:'跨年 A',tag:'金藍煙火',img:'out/ny-A_clean.png',
+ {k:'ny-A',name:'跨年 A',tag:'金藍煙火',img:'out/vec/ny-A_plate.png',
   nav:{x:415,w:1111,y:188,size:25,color:'#fff'},
   tools:{x:1198,y:42,icon:26,gap:19,pill:[109,31],color:'#fff',ico:'#fff'},
   cd:'box5'},
- {k:'ny-B',name:'跨年 B',tag:'101 霓虹',img:'out/ny-B_clean.png',
+ {k:'ny-B',name:'跨年 B',tag:'101 霓虹',img:'out/vec/ny-B_plate.png',
   nav:{x:370,w:1112,y:195,size:25,color:'#fff'},
   tools:{x:1197,y:26,icon:26,gap:19,pill:[107,30],color:'#fff',ico:'#fff'},
   cd:'line4'},
- {k:'xmas-A',name:'聖誕 A',tag:'紅綠禮盒',img:'out/xmas-A_plate.png',
+ {k:'xmas-A',name:'聖誕 A',tag:'紅綠禮盒',img:'out/vec/xmas-A_plate.png',
   nav:{x:335,w:1105,y:191,size:25,color:'#fff'},
   tools:{x:1165,y:131,icon:25,gap:19,pill:[110,31],color:'#fff',ico:'#fff'},
   mq:{x:707,y:57,w:375,size:19,color:'#fff'}},
- {k:'xmas-B',name:'聖誕 B',tag:'雪景小鎮',img:'out/xmas-B_plate.png',
+ {k:'xmas-B',name:'聖誕 B',tag:'雪景小鎮',img:'out/vec/xmas-B_plate.png',
   nav:{x:400,w:1112,y:195,size:25,color:'#e5311b',sep:'#9aa1a8'},
   tools:{x:1192,y:41,icon:25,gap:19,pill:[110,30],color:'#fff',ico:'#fff',icoOp:.75},
   mq:{x:803,y:116,w:341,size:19,color:'#0a9bd1'}}
@@ -244,8 +245,9 @@ const SCENES={
 };
 
 /* 飄雪（只畫在天幕區 y<166，不蓋導覽帶） */
-function makeSnow(n){
-  const fl=Array.from({length:n},()=>{const big=Math.random()<.12,r=big?rnd(2.8,4.6):rnd(.9,2.3);return{x:rnd(0,1541),y:rnd(0,168),r,v:(big?rnd(26,40):rnd(10,28)),w:rnd(.4,1.4),p:rnd(0,6.28)}});
+function makeSnow(n,scale,speed){
+  scale=scale||1;speed=speed||1;
+  const fl=Array.from({length:n},()=>{const big=Math.random()<.12,r=big?rnd(2.8,4.6):rnd(.9,2.3);return{x:rnd(0,1541),y:rnd(0,168),r:r*scale,v:(big?rnd(26,40):rnd(10,28))*speed,w:rnd(.4,1.4),p:rnd(0,6.28)}});
   return (t,dt)=>{
     cx.save();cx.beginPath();cx.rect(0,0,1541,166);cx.clip();cx.fillStyle='#fff';
     for(const f of fl){f.y+=f.v*dt;if(f.y>170){f.y=-4;f.x=rnd(0,1541)}
@@ -366,8 +368,8 @@ function intro(){
 function startMotion(k){
   stopMotion();fitCanvas();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,fx.width,fx.height);
   intro();
-  const draw=SCENES[k]();
-  if(RM){ const rr=(devicePixelRatio||1)*hd.clientWidth/1541;cx.setTransform(rr,0,0,rr,0,0); if(k==='xmas-A')drawSprites(0); if(k==='xmas-B')drawSpritesB(0); return }
+  const draw=(SCENES2[k]||SCENES[k])();
+  if(RM){const rr=(devicePixelRatio||1)*hd.clientWidth/1541;cx.setTransform(rr,0,0,rr,0,0);draw(0,0);return}
   let raf,last=performance.now(),begin=last,alive=true;
   const loop=now=>{if(!alive)return;const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-begin)/1000;
     const r=(devicePixelRatio||1)*hd.clientWidth/1541;
@@ -383,7 +385,7 @@ function scale(){hd.style.setProperty('--u',(hd.clientWidth/1541)+'px');fitCanva
 function show(i){
   cur=(i+D.length)%D.length;
   [...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',j===cur));
-  build(cur);startMotion(D[cur].k);renderBrief(D[cur].k);
+  hd.dataset.k=D[cur].k;build(cur);startMotion(D[cur].k);renderBrief(D[cur].k);
   try{history.replaceState(null,'','#'+D[cur].k)}catch(e){}
 }
 
@@ -403,7 +405,7 @@ new ResizeObserver(scale).observe(hd);
 setInterval(tick,1000);
 scale();
 const h0=D.findIndex(d=>'#'+d.k===location.hash);
-loadSprites().then(()=>show(h0<0?0:h0));
+Promise.all([loadSprites(),loadVec()]).then(()=>show(h0<0?0:h0));
 </script>
 </body>
 </html>

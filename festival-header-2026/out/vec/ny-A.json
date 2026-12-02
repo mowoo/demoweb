@@ -1,0 +1,92 @@
+[
+{
+"name": "logo",
+"kind": "logo",
+"src": "out/vec/ny-A_logo.png",
+"x": 27,
+"y": 35,
+"w": 179,
+"h": 71,
+"n": 20
+},
+{
+"name": "fw1",
+"kind": "fw",
+"src": "out/vec/ny-A_fw1.png",
+"x": 182,
+"y": 16,
+"w": 58,
+"h": 62,
+"n": 53
+},
+{
+"name": "fw2",
+"kind": "fw",
+"src": "out/vec/ny-A_fw2.png",
+"x": 103,
+"y": 120,
+"w": 56,
+"h": 53,
+"n": 148
+},
+{
+"name": "fw3",
+"kind": "fw",
+"src": "out/vec/ny-A_fw3.png",
+"x": 680,
+"y": 32,
+"w": 42,
+"h": 42,
+"n": 40
+},
+{
+"name": "fw4",
+"kind": "fw",
+"src": "out/vec/ny-A_fw4.png",
+"x": 1199,
+"y": 93,
+"w": 71,
+"h": 68,
+"n": 148
+},
+{
+"name": "fw5",
+"kind": "fw",
+"src": "out/vec/ny-A_fw5.png",
+"x": 1288,
+"y": 64,
+"w": 98,
+"h": 98,
+"n": 72
+},
+{
+"name": "t_2027",
+"kind": "text",
+"src": "out/vec/ny-A_t_2027.png",
+"x": 245,
+"y": 36,
+"w": 239,
+"h": 109,
+"n": 10
+},
+{
+"name": "t_happy",
+"kind": "text",
+"src": "out/vec/ny-A_t_happy.png",
+"x": 476,
+"y": 48,
+"w": 294,
+"h": 85,
+"n": 14
+},
+{
+"name": "skyline",
+"kind": "skyline",
+"src": "out/vec/ny-A_skyline.png",
+"x": 0,
+"y": 56,
+"w": 493,
+"h": 162.4969940185547,
+"n": 1
+}
+]

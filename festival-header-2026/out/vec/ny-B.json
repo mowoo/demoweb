@@ -1,0 +1,142 @@
+[
+{
+"name": "fw_tl",
+"kind": "fw",
+"src": "out/vec/ny-B_fw_tl.png",
+"x": 34,
+"y": 28,
+"w": 86,
+"h": 86,
+"n": 31
+},
+{
+"name": "fw_top",
+"kind": "fw",
+"src": "out/vec/ny-B_fw_top.png",
+"x": 201,
+"y": 11,
+"w": 51,
+"h": 51,
+"n": 31
+},
+{
+"name": "fw_mid",
+"kind": "fw",
+"src": "out/vec/ny-B_fw_mid.png",
+"x": 440,
+"y": 64,
+"w": 76,
+"h": 77,
+"n": 31
+},
+{
+"name": "fw_cd",
+"kind": "fw",
+"src": "out/vec/ny-B_fw_cd.png",
+"x": 764,
+"y": 35,
+"w": 78,
+"h": 78,
+"n": 31
+},
+{
+"name": "fw_r",
+"kind": "fw",
+"src": "out/vec/ny-B_fw_r.png",
+"x": 1392,
+"y": 105,
+"w": 57,
+"h": 57,
+"n": 31
+},
+{
+"name": "t_2027",
+"kind": "text",
+"src": "out/vec/ny-B_t_2027.png",
+"x": 221,
+"y": 104,
+"w": 208,
+"h": 68,
+"n": 4
+},
+{
+"name": "t_new",
+"kind": "text",
+"src": "out/vec/ny-B_t_new.png",
+"x": 225,
+"y": 64,
+"w": 210,
+"h": 27,
+"n": 7
+},
+{
+"name": "t_happy",
+"kind": "text",
+"src": "out/vec/ny-B_t_happy.png",
+"x": 285,
+"y": 38,
+"w": 79,
+"h": 20,
+"n": 5
+},
+{
+"name": "logo",
+"kind": "logo",
+"src": "out/vec/ny-B_logo.png",
+"x": 539,
+"y": 61,
+"w": 199,
+"h": 78,
+"n": 1
+},
+{
+"name": "gold_top",
+"kind": "line",
+"src": "out/vec/ny-B_gold_top.png",
+"x": 812,
+"y": 68,
+"w": 376,
+"h": 9,
+"n": 1
+},
+{
+"name": "gold_bot",
+"kind": "line",
+"src": "out/vec/ny-B_gold_bot.png",
+"x": 1044,
+"y": 137,
+"w": 376,
+"h": 8,
+"n": 1
+},
+{
+"name": "cd_panel",
+"kind": "panel",
+"src": "out/vec/ny-B_cd_panel.png",
+"x": 804,
+"y": 67,
+"w": 632,
+"h": 88,
+"n": 1
+},
+{
+"name": "bg_wave_top",
+"kind": "bgwave",
+"src": "out/vec/ny-B_bg_wave_top.png",
+"x": 428,
+"y": 0,
+"w": 375,
+"h": 104,
+"n": 1
+},
+{
+"name": "bg_wave_right",
+"kind": "bgwave",
+"src": "out/vec/ny-B_bg_wave_right.png",
+"x": 1373,
+"y": 0,
+"w": 168.0,
+"h": 170,
+"n": 1
+}
+]

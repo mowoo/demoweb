@@ -1,0 +1,316 @@
+[
+{
+"name": "star",
+"kind": "deco",
+"src": "out/vec/xmas-A_star.png",
+"x": 127,
+"y": 9,
+"w": 30,
+"h": 30,
+"n": 2
+},
+{
+"name": "tree_green",
+"kind": "tree",
+"src": "out/vec/xmas-A_tree_green.png",
+"x": 71,
+"y": 22,
+"w": 143,
+"h": 186,
+"n": 1
+},
+{
+"name": "tree_red_l",
+"kind": "tree",
+"src": "out/vec/xmas-A_tree_red_l.png",
+"x": 16,
+"y": 60,
+"w": 86,
+"h": 112,
+"n": 1
+},
+{
+"name": "tree_red_r",
+"kind": "tree",
+"src": "out/vec/xmas-A_tree_red_r.png",
+"x": 165,
+"y": 39,
+"w": 100,
+"h": 130,
+"n": 1
+},
+{
+"name": "bauble1",
+"kind": "gift",
+"src": "out/vec/xmas-A_bauble1.png",
+"x": 411,
+"y": 87,
+"w": 135,
+"h": 114,
+"n": 83
+},
+{
+"name": "gift1",
+"kind": "gift",
+"src": "out/vec/xmas-A_gift1.png",
+"x": 540,
+"y": 60,
+"w": 112,
+"h": 116,
+"n": 76
+},
+{
+"name": "gift2",
+"kind": "gift",
+"src": "out/vec/xmas-A_gift2.png",
+"x": 632,
+"y": 89,
+"w": 154,
+"h": 88,
+"n": 91
+},
+{
+"name": "bauble2",
+"kind": "gift",
+"src": "out/vec/xmas-A_bauble2.png",
+"x": 784,
+"y": 108,
+"w": 104,
+"h": 94,
+"n": 53
+},
+{
+"name": "ball",
+"kind": "gift",
+"src": "out/vec/xmas-A_ball.png",
+"x": 871,
+"y": 123,
+"w": 66,
+"h": 58,
+"n": 41
+},
+{
+"name": "gift3",
+"kind": "gift",
+"src": "out/vec/xmas-A_gift3.png",
+"x": 1014,
+"y": 124,
+"w": 138,
+"h": 58,
+"n": 44
+},
+{
+"name": "orn1",
+"kind": "orn",
+"src": "out/vec/xmas-A_orn1.png",
+"x": 1290,
+"y": 0,
+"w": 45,
+"h": 101,
+"n": 17
+},
+{
+"name": "orn2",
+"kind": "orn",
+"src": "out/vec/xmas-A_orn2.png",
+"x": 1335,
+"y": 0,
+"w": 27,
+"h": 51,
+"n": 6
+},
+{
+"name": "orn3",
+"kind": "orn",
+"src": "out/vec/xmas-A_orn3.png",
+"x": 1360,
+"y": 0,
+"w": 45,
+"h": 95,
+"n": 17
+},
+{
+"name": "orn4",
+"kind": "orn",
+"src": "out/vec/xmas-A_orn4.png",
+"x": 1401,
+"y": 0,
+"w": 27,
+"h": 37,
+"n": 6
+},
+{
+"name": "orn5",
+"kind": "orn",
+"src": "out/vec/xmas-A_orn5.png",
+"x": 1429,
+"y": 2,
+"w": 45,
+"h": 105,
+"n": 17
+},
+{
+"name": "orn6",
+"kind": "orn",
+"src": "out/vec/xmas-A_orn6.png",
+"x": 1470,
+"y": 0,
+"w": 26,
+"h": 51,
+"n": 6
+},
+{
+"name": "lt_christmas0",
+"kind": "letter",
+"line": "christmas",
+"src": "out/vec/xmas-A_lt_christmas0.png",
+"x": 26,
+"y": 104,
+"w": 29,
+"h": 39,
+"n": 2
+},
+{
+"name": "lt_christmas1",
+"kind": "letter",
+"line": "christmas",
+"src": "out/vec/xmas-A_lt_christmas1.png",
+"x": 58,
+"y": 102,
+"w": 24,
+"h": 40,
+"n": 2
+},
+{
+"name": "lt_christmas2",
+"kind": "letter",
+"line": "christmas",
+"src": "out/vec/xmas-A_lt_christmas2.png",
+"x": 86,
+"y": 114,
+"w": 16,
+"h": 28,
+"n": 2
+},
+{
+"name": "lt_christmas3",
+"kind": "letter",
+"line": "christmas",
+"src": "out/vec/xmas-A_lt_christmas3.png",
+"x": 103,
+"y": 104,
+"w": 9,
+"h": 38,
+"n": 2
+},
+{
+"name": "lt_christmas4",
+"kind": "letter",
+"line": "christmas",
+"src": "out/vec/xmas-A_lt_christmas4.png",
+"x": 114,
+"y": 114,
+"w": 19,
+"h": 29,
+"n": 2
+},
+{
+"name": "lt_christmas5",
+"kind": "letter",
+"line": "christmas",
+"src": "out/vec/xmas-A_lt_christmas5.png",
+"x": 133,
+"y": 107,
+"w": 18,
+"h": 36,
+"n": 2
+},
+{
+"name": "lt_christmas6",
+"kind": "letter",
+"line": "christmas",
+"src": "out/vec/xmas-A_lt_christmas6.png",
+"x": 153,
+"y": 114,
+"w": 39,
+"h": 28,
+"n": 2
+},
+{
+"name": "lt_christmas7",
+"kind": "letter",
+"line": "christmas",
+"src": "out/vec/xmas-A_lt_christmas7.png",
+"x": 195,
+"y": 114,
+"w": 22,
+"h": 29,
+"n": 2
+},
+{
+"name": "lt_christmas8",
+"kind": "letter",
+"line": "christmas",
+"src": "out/vec/xmas-A_lt_christmas8.png",
+"x": 220,
+"y": 114,
+"w": 19,
+"h": 29,
+"n": 2
+},
+{
+"name": "lt_merry0",
+"kind": "letter",
+"line": "merry",
+"src": "out/vec/xmas-A_lt_merry0.png",
+"x": 70,
+"y": 56,
+"w": 39,
+"h": 38,
+"n": 2
+},
+{
+"name": "lt_merry1",
+"kind": "letter",
+"line": "merry",
+"src": "out/vec/xmas-A_lt_merry1.png",
+"x": 111,
+"y": 65,
+"w": 25,
+"h": 29,
+"n": 2
+},
+{
+"name": "lt_merry2",
+"kind": "letter",
+"line": "merry",
+"src": "out/vec/xmas-A_lt_merry2.png",
+"x": 139,
+"y": 65,
+"w": 15,
+"h": 29,
+"n": 2
+},
+{
+"name": "lt_merry3",
+"kind": "letter",
+"line": "merry",
+"src": "out/vec/xmas-A_lt_merry3.png",
+"x": 156,
+"y": 65,
+"w": 15,
+"h": 29,
+"n": 2
+},
+{
+"name": "lt_merry4",
+"kind": "letter",
+"line": "merry",
+"src": "out/vec/xmas-A_lt_merry4.png",
+"x": 171,
+"y": 66,
+"w": 26,
+"h": 39,
+"n": 2
+}
+]

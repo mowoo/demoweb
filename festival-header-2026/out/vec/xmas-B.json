@@ -1,0 +1,262 @@
+[
+{
+"name": "tree_big",
+"kind": "tree",
+"src": "out/vec/xmas-B_tree_big.png",
+"x": 229,
+"y": 15,
+"w": 118,
+"h": 200,
+"n": 23
+},
+{
+"name": "tree_small",
+"kind": "tree",
+"src": "out/vec/xmas-B_tree_small.png",
+"x": 302,
+"y": 62,
+"w": 91,
+"h": 153,
+"n": 23
+},
+{
+"name": "wtree",
+"kind": "wtree",
+"src": "out/vec/xmas-B_wtree.png",
+"x": 615,
+"y": 113,
+"w": 20,
+"h": 26,
+"n": 5
+},
+{
+"name": "house00",
+"kind": "house",
+"src": "out/vec/xmas-B_house00.png",
+"x": 1044,
+"y": 43,
+"w": 35,
+"h": 52,
+"n": 9
+},
+{
+"name": "house01",
+"kind": "house",
+"src": "out/vec/xmas-B_house01.png",
+"x": 782,
+"y": 44,
+"w": 34,
+"h": 52,
+"n": 9
+},
+{
+"name": "house02",
+"kind": "house",
+"src": "out/vec/xmas-B_house02.png",
+"x": 962,
+"y": 51,
+"w": 34,
+"h": 55,
+"n": 10
+},
+{
+"name": "house03",
+"kind": "house",
+"src": "out/vec/xmas-B_house03.png",
+"x": 880,
+"y": 31,
+"w": 34,
+"h": 70,
+"n": 9
+},
+{
+"name": "house04",
+"kind": "house",
+"src": "out/vec/xmas-B_house04.png",
+"x": 995,
+"y": 34,
+"w": 34,
+"h": 70,
+"n": 9
+},
+{
+"name": "house05",
+"kind": "house",
+"src": "out/vec/xmas-B_house05.png",
+"x": 1110,
+"y": 29,
+"w": 34,
+"h": 70,
+"n": 9
+},
+{
+"name": "house06",
+"kind": "house",
+"src": "out/vec/xmas-B_house06.png",
+"x": 863,
+"y": 59,
+"w": 34,
+"h": 52,
+"n": 9
+},
+{
+"name": "house07",
+"kind": "house",
+"src": "out/vec/xmas-B_house07.png",
+"x": 1030,
+"y": 60,
+"w": 34,
+"h": 43,
+"n": 7
+},
+{
+"name": "house08",
+"kind": "house",
+"src": "out/vec/xmas-B_house08.png",
+"x": 809,
+"y": 61,
+"w": 34,
+"h": 43,
+"n": 7
+},
+{
+"name": "house09",
+"kind": "house",
+"src": "out/vec/xmas-B_house09.png",
+"x": 919,
+"y": 58,
+"w": 34,
+"h": 44,
+"n": 7
+},
+{
+"name": "house10",
+"kind": "house",
+"src": "out/vec/xmas-B_house10.png",
+"x": 905,
+"y": 71,
+"w": 34,
+"h": 44,
+"n": 7
+},
+{
+"name": "house11",
+"kind": "house",
+"src": "out/vec/xmas-B_house11.png",
+"x": 977,
+"y": 71,
+"w": 34,
+"h": 43,
+"n": 7
+},
+{
+"name": "house12",
+"kind": "house",
+"src": "out/vec/xmas-B_house12.png",
+"x": 943,
+"y": 59,
+"w": 34,
+"h": 52,
+"n": 9
+},
+{
+"name": "house13",
+"kind": "house",
+"src": "out/vec/xmas-B_house13.png",
+"x": 1074,
+"y": 55,
+"w": 34,
+"h": 38,
+"n": 7
+},
+{
+"name": "house14",
+"kind": "house",
+"src": "out/vec/xmas-B_house14.png",
+"x": 1009,
+"y": 62,
+"w": 34,
+"h": 52,
+"n": 9
+},
+{
+"name": "house15",
+"kind": "house",
+"src": "out/vec/xmas-B_house15.png",
+"x": 836,
+"y": 58,
+"w": 34,
+"h": 53,
+"n": 9
+},
+{
+"name": "house16",
+"kind": "house",
+"src": "out/vec/xmas-B_house16.png",
+"x": 1074,
+"y": 71,
+"w": 34,
+"h": 43,
+"n": 7
+},
+{
+"name": "house17",
+"kind": "house",
+"src": "out/vec/xmas-B_house17.png",
+"x": 1129,
+"y": 71,
+"w": 34,
+"h": 43,
+"n": 7
+},
+{
+"name": "house18",
+"kind": "house",
+"src": "out/vec/xmas-B_house18.png",
+"x": 1102,
+"y": 62,
+"w": 34,
+"h": 52,
+"n": 9
+},
+{
+"name": "house19",
+"kind": "house",
+"src": "out/vec/xmas-B_house19.png",
+"x": 1044,
+"y": 77,
+"w": 34,
+"h": 38,
+"n": 7
+},
+{
+"name": "sm_eyes",
+"kind": "eye",
+"src": "out/vec/xmas-B_sm_eyes.png",
+"x": 1384,
+"y": 85,
+"w": 43,
+"h": 61,
+"n": 4
+},
+{
+"name": "sm_face",
+"kind": "face",
+"src": "out/vec/xmas-B_sm_face.png",
+"x": 1368,
+"y": 88,
+"w": 74,
+"h": 81,
+"n": 7
+},
+{
+"name": "sm_body",
+"kind": "body",
+"src": "out/vec/xmas-B_sm_body.png",
+"x": 1370,
+"y": 74,
+"w": 81,
+"h": 106,
+"n": 4
+}
+]
