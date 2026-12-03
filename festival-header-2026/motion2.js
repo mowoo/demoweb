@@ -3,8 +3,8 @@
 const VECS={};
 function loadVec(){
   const ks=['xmas-A','xmas-B','ny-B','ny-A'];
-  return Promise.all(ks.map(k=>fetch(`out/vec/${k}.json?v=4`).then(r=>r.json()).then(list=>Promise.all(list.map(s=>new Promise(ok=>{
-    const im=new Image();im.onload=()=>{s.img=im;ok(s)};im.onerror=()=>ok(s);im.src=s.src+'?v=4'}))).then(l=>{VECS[k]=l})).catch(()=>{VECS[k]=[]})));
+  return Promise.all(ks.map(k=>fetch(`out/vec/${k}.json?v=5`).then(r=>r.json()).then(list=>Promise.all(list.map(s=>new Promise(ok=>{
+    const im=new Image();im.onload=()=>{s.img=im;ok(s)};im.onerror=()=>ok(s);im.src=s.src+'?v=5'}))).then(l=>{VECS[k]=l})).catch(()=>{VECS[k]=[]})));
 }
 const vget=(k,n)=>(VECS[k]||[]).find(s=>s.name===n&&s.img);
 const vkind=(k,kd)=>(VECS[k]||[]).filter(s=>s.kind===kd&&s.img);
@@ -81,6 +81,10 @@ function cityA(t,dt){
   }
 }
 
+/* 聖誕 B 的地面小白樹（上下波浪）；客戶版兩側延伸也用同一套，接起來不斷 */
+function groundTrees(g,w,xs,t){for(const x of xs){const sy=1+.14*Math.sin(t*3.1-x/32*.55),h2=w.h*sy;g.drawImage(w.img,x,w.y+w.h-h2,w.w,h2)}}
+/* 設計稿沒有樹的左右兩端：向外每 32.4 一棵 */
+function sideTreeXs(from,to){const a=[];for(let x=108;x>from;x-=32.4)a.push(x);for(let x=1928;x<to;x+=32.4)a.push(x);return a}
 const SCENES2={
  /* ───────── 聖誕 A ───────── */
  'xmas-A':()=>{
@@ -130,9 +134,9 @@ const SCENES2={
     snow(t,dt);
   };
  },
- /* ───────── 聖誕 B ───────── */
+ /* ───────── 聖誕 B（12-03 客戶修改稿，1966 寬） ───────── */
  'xmas-B':()=>{
-  const k='xmas-B',snow=makeSnow(250);
+  const k='xmas-B',snow=makeSnow(320);
   return (t,dt)=>{
     dt=dt||1/60;
     // 房子：Q 彈（一高一矮的波），游標碰到那間再彈一下；膠囊蓋住底部
@@ -141,19 +145,50 @@ const SCENES2={
       const kk=1+.09*Math.sin(t*3.0-i*.62)+.035*Math.sin(t*5.3-i*1.1)+sp.a*.16,sx=1-(kk-1)*.45;
       cx.save();cx.translate(s.x+s.w/2,s.y+s.h);cx.scale(sx,kk);cx.drawImage(s.img,-s.w/2,-s.h,s.w,s.h);cx.restore();
     });
-    cx.fillStyle='#fff';cx.beginPath();cx.roundRect(775,99,397,34,17);cx.fill();
-    // 兩棵樹（完整向量）：同相位搖曳＋游標撥動
-    [['tree_big',288.5,194],['tree_small',348.5,198]].forEach(([n,px,py])=>{
+    cx.fillStyle='#fff';cx.beginPath();cx.roundRect(1202,84,429,45,22.5);cx.fill();
+    // 兩棵樹：同相位搖曳＋游標撥動
+    [['tree_big',713.5,194],['tree_small',773.5,198]].forEach(([n,px,py])=>{
       const s=vget(k,n);if(!s)return;const sp=spring('B_'+n);pushSpring(sp,s,dt,.00020);stepSpring(sp,90,4,dt);
       rotAt(s,px,py,Math.sin(t*1.15)*.05+clamp(sp.a,-.16,.16));
     });
-    // 小白樹鋪滿地面
-    const w=vget(k,'wtree');if(w){const n=Math.round((1316-617)/19.5);for(let i=0;i<=n;i++){const sy=1+.16*Math.sin(t*3.1-i*.55),h2=w.h*sy;cx.drawImage(w.img,617+i*19.5,168.5-h2,w.w,h2)}}
-    // 雪人：身體不動；五官整組轉向游標（或自動轉頭）；眼睛每 3.8 秒眨一次
-    const tsp=spring('Bturn'),target=PTR.in?clamp((PTR.x-1408)/110,-1,1)*3.6:Math.sin(t*.9)*2.4;
+    // 地面小白樹：設計稿的 22 棵＋左右補滿
+    const w=vget(k,'wtree');if(w){groundTrees(cx,w,w.xs,t);groundTrees(cx,w,sideTreeXs(-200,DW+80),t)}
+    // 左雪人：整隻輕晃、帽子點頭、圍巾飄、臉跟著游標、眨眼
+    const lb=vget(k,'ls_body');
+    if(lb){
+      const base=[lb.x+lb.w/2,lb.y+lb.h*.9],rock=Math.sin(t*1.4)*.035;
+      const ls=spring('Bls'),look=PTR.in?clamp((PTR.x-base[0])/110,-1,1)*3:Math.sin(t*.9+1.7)*2;ls.a+=(look-ls.a)*Math.min(1,dt*7);
+      const hs=spring('Bhat'),hh=hitS(lb,0);if(hh&&!hs.in)hs.v+=5;hs.in=hh;stepSpring(hs,120,6,dt);
+      const bp=(t+1.9)%4.3,blink=bp>4.05?Math.sin((bp-4.05)/.25*Math.PI):0;
+      cx.save();cx.translate(base[0],base[1]);cx.rotate(rock);cx.translate(-base[0],-base[1]);
+      spr(lb);
+      const f=vget(k,'ls_face');if(f)cx.drawImage(f.img,f.x+ls.a,f.y,f.w,f.h);
+      const e=vget(k,'ls_eyes');if(e){const cy=e.y+e.h*.5;cx.save();cx.translate(ls.a*1.15,cy);cx.scale(1,Math.max(.08,1-blink*.92));cx.translate(0,-cy);spr(e);cx.restore()}
+      const sc=vget(k,'ls_scarf');if(sc)rotAt(sc,sc.x+sc.w*.4,sc.y+sc.h*.2,Math.sin(t*3.1)*.07);
+      const h=vget(k,'ls_hat');if(h)rotAt(h,h.x+h.w*.65,h.y+h.h*.85,Math.sin(t*2.1)*.07-hs.a*.12);
+      cx.restore();
+    }
+    // 杯子雪人：頭浮沉、帽子晃、熱氣往上飄
+    const cup=vget(k,'cup');
+    if(cup){
+      spr(cup);
+      ['steam1','steam2'].forEach((n,j)=>{const s=vget(k,n);if(!s)return;
+        const N=14,sh=s.img.height/N,dh=s.h/N,ph=(t*.45+j*.5)%1,rise=(.5-ph)*9;
+        cx.globalAlpha=Math.sin(ph*Math.PI);
+        for(let i=0;i<N;i++)cx.drawImage(s.img,0,i*sh,s.img.width,sh+.6,s.x+Math.sin(i*.7-t*3.2+j)*2.6*(1-i/N*.6),s.y+i*dh+rise,s.w,dh+.4);
+        cx.globalAlpha=1});
+      const cs=spring('Bcup'),ch=hitS({x:cup.x,y:60,w:cup.w,h:120},0);if(ch&&!cs.in)cs.v+=6;cs.in=ch;stepSpring(cs,130,7,dt);
+      const bob=Math.sin(t*1.9)*1.8-cs.a*7;
+      cx.save();cx.translate(0,bob);
+      const hd_=vget(k,'cup_head');if(hd_)spr(hd_);
+      const ht=vget(k,'cup_hat');if(ht)rotAt(ht,ht.x+ht.w*.5,ht.y+ht.h*.9,Math.sin(t*1.9+.9)*.06+cs.a*.1);
+      cx.restore();
+    }
+    // 右雪人：身體不動；五官轉向游標（或自動轉頭）；眼睛每 3.8 秒眨一次
+    const body=vget(k,'sm_body'),face=vget(k,'sm_face'),eyes=vget(k,'sm_eyes');
+    const tsp=spring('Bturn'),target=PTR.in&&body?clamp((PTR.x-body.x-body.w/2)/110,-1,1)*3.6:Math.sin(t*.9)*2.4;
     tsp.a+=(target-tsp.a)*Math.min(1,dt*7);const turn=tsp.a;
     const bp=t%3.8,blink=bp>3.55?Math.sin((bp-3.55)/.25*Math.PI):0;
-    const body=vget(k,'sm_body'),face=vget(k,'sm_face'),eyes=vget(k,'sm_eyes');
     if(body)spr(body);
     if(face)cx.drawImage(face.img,face.x+turn,face.y,face.w,face.h);
     if(eyes){const cy=eyes.y+eyes.h*.5;cx.save();cx.translate(turn*1.15,0);cx.translate(0,cy);cx.scale(1,Math.max(.08,1-blink*.92));cx.translate(0,-cy);spr(eyes);cx.restore()}
@@ -278,6 +313,7 @@ const SCENES2={
     const lg=vget(k,'logo');if(lg)spr(lg);
     // 5 組煙火圖層：放大呼吸、旋轉、亮度，游標碰到炸得更大
     vkind(k,'fw').forEach((s,i)=>{
+      if(s.name==='fw5'){['cd_panel','cd_lines'].forEach(n=>{const q=vget(k,n);if(q){cx.globalAlpha=1;spr(q)}})}
       const sp=spring('Af'+i),hit=hitS(s,4);if(hit&&!sp.in)sp.v+=10;sp.in=hit;stepSpring(sp,100,5,dt);
       const sc=1.12+.28*Math.sin(t*1.6+i*1.1)+sp.a*.6,rot=Math.sin(t*.5+i*1.7)*.2;
       cx.globalAlpha=.8+.2*Math.sin(t*2.9+i*2.2);

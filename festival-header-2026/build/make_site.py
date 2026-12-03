@@ -80,10 +80,9 @@ CSS = """
 body{background:#fff;color:#222}
 /* 頭圖高度鎖定（Charles 12-03 定 170：寬度對齊內文 1200；官網原值 130） */
 :root{--H:170}
-.stage{max-width:none;position:relative}
-.stage>.hd{width:min(100%,calc(var(--H)*1px*1541/218.5));margin:0 auto}
-#side{position:absolute;inset:0;width:100%;height:100%}
+.stage{max-width:none;position:relative;overflow:hidden}
 .stage>.hd{z-index:1}
+#side{position:absolute;inset:0;width:100%;height:100%}
 .site{max-width:1232px;margin:0 auto;padding:22px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:60px}
 .site a{color:inherit;text-decoration:none}
 .ph{display:block;overflow:hidden;border-radius:4px;background:#eceef0;aspect-ratio:16/9}
@@ -133,14 +132,50 @@ footer{background:#6f8093;color:#fff;text-align:center;padding:34px 16px;font-si
 """
 
 JS = """
-/* 兩側：把底圖最外緣的直條延伸出去 */
+/* 版面：高度鎖定。加寬稿（聖誕 B）讓右側 1541 對齊內文，左邊延伸段向外長，窄螢幕裁左段 */
+/* 兩側：聖誕 B 接著畫飄雪與地面小白樹；其他三案把底圖最外緣的直條延伸出去 */
 (()=>{
   const st=document.querySelector('.stage'),c=document.createElement('canvas'),bg=document.getElementById('bg'),hd=document.getElementById('hd');
   c.id='side';st.prepend(c);const g=c.getContext('2d');
-  const paint=()=>{if(!bg.naturalWidth)return;c.width=st.clientWidth;c.height=hd.clientHeight;
-    const L=Math.ceil(hd.offsetLeft)+1,W=bg.naturalWidth,H=bg.naturalHeight,k=Math.max(2,Math.round(W/770));
-    if(L>1){g.drawImage(bg,0,0,k,H,0,0,L,c.height);g.drawImage(bg,W-k,0,k,H,c.width-L,0,L,c.height)}};
-  bg.addEventListener('load',paint);addEventListener('resize',paint);new ResizeObserver(paint).observe(hd);paint();
+  const H=+getComputedStyle(document.documentElement).getPropertyValue('--H')||170;
+  const layout=()=>{const sw=st.clientWidth,s=Math.min(H,sw*218.5/1541)/218.5,w=DW*s,ext=(DW-1541)*s;
+    let left=(sw-1541*s)/2-ext; if(sw>=w)left=Math.max(0,Math.min(left,sw-w));
+    hd.style.width=w+'px';hd.style.marginLeft=left+'px'};
+  const fl=Array.from({length:900},()=>{const big=Math.random()<.12;return{u:Math.random(),y:Math.random()*170,r:big?2.8+Math.random()*1.8:.9+Math.random()*1.4,v:big?26+Math.random()*14:10+Math.random()*18,w:.4+Math.random(),p:Math.random()*6.28}});
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let raf=0,last=0,t0=performance.now();
+  const size=()=>{const r=devicePixelRatio||1,W=Math.round(st.clientWidth*r),h=Math.round(hd.clientHeight*r);if(c.width!==W||c.height!==h){c.width=W;c.height=h}return r};
+  /* 每一列取邊緣 80px 的中位數色：光點、流星線不會被拉成橫條 */
+  let strip=null,stripSrc='';
+  const mkStrip=()=>{const W=bg.naturalWidth,h=bg.naturalHeight;
+    const t=document.createElement('canvas');t.width=80;t.height=h;const tg=t.getContext('2d',{willReadFrequently:true});
+    return [0,W-80].map(sx=>{const o=document.createElement('canvas');o.width=1;o.height=h;const og=o.getContext('2d'),out=og.createImageData(1,h);tg.clearRect(0,0,80,h);tg.drawImage(bg,sx,0,80,h,0,0,80,h);const d=tg.getImageData(0,0,80,h).data;
+      for(let y=0;y<h;y++){for(let ch=0;ch<3;ch++){const v=[];for(let x=0;x<80;x++)v.push(d[(y*80+x)*4+ch]);v.sort((a,b)=>a-b);out.data[y*4+ch]=v[40]}out.data[y*4+3]=255}
+      og.putImageData(out,0,0);return o})};
+  const edges=()=>{if(!bg.naturalWidth)return;size();g.setTransform(1,0,0,1,0,0);
+    if(stripSrc!==bg.src){strip=mkStrip();stripSrc=bg.src}
+    const r=devicePixelRatio||1,L=Math.ceil(hd.offsetLeft*r)+1,R=Math.floor((hd.offsetLeft+hd.offsetWidth)*r)-1;
+    if(L>1)g.drawImage(strip[0],0,0,L,c.height);if(c.width-R>1)g.drawImage(strip[1],R,0,c.width-R,c.height)};
+  const winter=now=>{
+    if(!hd.clientWidth)return;   // 手機版時桌機頭圖是藏起來的
+    const r=size(),dt=Math.min(.05,(now-(last||now))/1000);last=now;const t=(now-t0)/1000;
+    const u=hd.clientWidth/DW,x0=-hd.offsetLeft/u,x1=x0+st.clientWidth/u;
+    g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+    g.setTransform(r*u,0,0,r*u,hd.offsetLeft*r,0);
+    g.fillStyle='#91aab0';g.fillRect(x0-2,-2,x1-x0+4,170.6);
+    const w=vget('xmas-B','wtree');if(w)groundTrees(g,w,sideTreeXs(x0-40,x1+40),t);
+    g.fillStyle='#fff';
+    const span=x1-x0;
+    for(const f of fl){f.y+=f.v*dt;if(f.y>170){f.y=-4;f.u=Math.random()}
+      const x=x0+f.u*span+Math.sin(t*f.w+f.p)*10;if(x>8&&x<DW-8)continue;
+      if(f.y<166){g.globalAlpha=.6+.35*Math.min(1,f.r/3.4);g.beginPath();g.arc(x,f.y,f.r,0,7);g.fill()}}
+    g.globalAlpha=1;
+  };
+  const loop=now=>{winter(now);raf=requestAnimationFrame(loop)};
+  const refresh=()=>{cancelAnimationFrame(raf);last=0;layout();
+    if(hd.dataset.k==='xmas-B'){winter(performance.now());if(!calm)raf=requestAnimationFrame(loop)}else if(bg.complete)edges()};
+  addEventListener('hdchange',refresh);addEventListener('resize',refresh);bg.addEventListener('load',refresh);
+  new ResizeObserver(refresh).observe(hd);
 })();
 /* 最新跑條＋頭條輪播 */
 (()=>{

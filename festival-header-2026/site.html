@@ -19,7 +19,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft
 .tab[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tab[aria-selected=true] b{color:#9fb4d0}
 .hint{margin-left:auto;font-size:12px;color:var(--mute)}
-.stage{max-width:1541px;margin:0 auto}
+.stage{max-width:calc(var(--W,1541)*1px);margin:0 auto}
 .hd{position:relative;width:100%;aspect-ratio:1541/218.5;overflow:hidden;background:#222;--u:1px}
 .hd>img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hd .ov{position:absolute;inset:0}
@@ -35,17 +35,6 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft
 .pill{background:#fff;border-radius:999px;color:#8a929c;display:flex;align-items:center;padding:0 calc(var(--u)*14);font-weight:500}
 /* 倒數 */
 .cd{position:absolute;color:#fff}
-/* 跨年 A 倒數框：樣式取自設計師「跨年倒數計時框.html」 */
-.p5{position:absolute;overflow:hidden;border:calc(var(--u)*1) solid #f6d47a;border-radius:calc(var(--u)*11);background:linear-gradient(115deg,#0a1426f5,#071020f2 55%,#101a2df5);box-shadow:0 0 0 calc(var(--u)*2.5) #f1c65d18,0 0 calc(var(--u)*16) #f4cb694a,inset 0 0 calc(var(--u)*18) #d9a84e1f}
-.p5::before{content:"";position:absolute;inset:calc(var(--u)*3);border:calc(var(--u)*.8) solid #f8d77b45;border-radius:calc(var(--u)*8)}
-.p5::after{content:"";position:absolute;left:-10%;right:-10%;height:calc(var(--u)*.9);bottom:9%;background:linear-gradient(90deg,transparent,#f6d47a88,#fff2c4,#f6d47a88,transparent);box-shadow:0 0 calc(var(--u)*7) #f9d77c;animation:p5line 4s ease-in-out infinite}
-.p5 i{position:absolute;width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);border-radius:50%;background:#fff3c2;box-shadow:0 0 calc(var(--u)*6) calc(var(--u)*2) #f9d77c;animation:p5twinkle 2.6s ease-in-out infinite}
-.burst{position:absolute;width:calc(var(--u)*84);height:calc(var(--u)*84);background:repeating-conic-gradient(from 0deg,transparent 0deg 8deg,#ffe6a3 8.5deg 9.6deg,transparent 10.1deg 15deg);-webkit-mask:radial-gradient(circle closest-side,transparent 0 24%,#000 26% 30%,transparent 33% 50%,#000 53% 96%,transparent 100%);mask:radial-gradient(circle closest-side,transparent 0 24%,#000 26% 30%,transparent 33% 50%,#000 53% 96%,transparent 100%);filter:drop-shadow(0 0 4px #f9ca69);animation:p5burst 3.2s ease-in-out infinite}
-.vline{position:absolute;width:calc(var(--u)*1.1);background:linear-gradient(transparent,#efc96788 24%,#fff0bf 50%,#efc96788 76%,transparent);box-shadow:0 0 calc(var(--u)*5) #ffd972}
-@keyframes p5twinkle{0%,100%{opacity:.3;transform:scale(.7)}50%{opacity:1;transform:scale(1.45)}}
-@keyframes p5burst{0%,100%{opacity:.3;transform:scale(.7) rotate(-8deg)}50%{opacity:.95;transform:scale(1.08) rotate(8deg)}}
-@keyframes p5line{0%,100%{opacity:.45;transform:translateX(-8%)}50%{opacity:1;transform:translateX(8%)}}
-@media (prefers-reduced-motion:reduce){.p5::after,.p5 i,.burst{animation:none}}
 .cd .num{font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
 /* 跑馬燈 */
 .mq{position:absolute;overflow:hidden;white-space:nowrap}
@@ -75,10 +64,9 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft
 body{background:#fff;color:#222}
 /* 頭圖高度鎖定（Charles 12-03 定 170：寬度對齊內文 1200；官網原值 130） */
 :root{--H:170}
-.stage{max-width:none;position:relative}
-.stage>.hd{width:min(100%,calc(var(--H)*1px*1541/218.5));margin:0 auto}
-#side{position:absolute;inset:0;width:100%;height:100%}
+.stage{max-width:none;position:relative;overflow:hidden}
 .stage>.hd{z-index:1}
+#side{position:absolute;inset:0;width:100%;height:100%}
 .site{max-width:1232px;margin:0 auto;padding:22px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:60px}
 .site a{color:inherit;text-decoration:none}
 .ph{display:block;overflow:hidden;border-radius:4px;background:#eceef0;aspect-ratio:16/9}
@@ -158,7 +146,7 @@ footer{background:#6f8093;color:#fff;text-align:center;padding:34px 16px;font-si
 <a href="#" class="ad"><img src="https://gcs.hakkanews.tw/2026/06/2026-06-08-2025-12-12-0.webp" alt="徵才" loading="lazy" referrerpolicy="no-referrer"></a>
 </aside></main><footer>客新聞 HakkaNews｜財團法人客家公共傳播基金會</footer>
 <script>function renderBrief(){}</script>
-<script src="motion2.js?v=4"></script>
+<script src="motion2.js?v=5"></script>
 <script>
 const NAV=['生活','客庄','美食旅遊','影音','投票','話題','論壇','要聞','專題','國際','新聞學客語'];
 const HEADLINES=["來銅鑼吃「銅鑼燒」！客庄杭菊變身甜點、牛奶冰淇淋", "Pokémon GO Tour明年重返高雄　異色毒貝比初登場", "芎林農會玩客語諧音！推「食檬柑夏」等2款冰棒　週末開逛農產市集", "桃園富岡鐵道藝術生活節　百年伯公廟中廟、楊梅仙草花田一日遊", "竹縣敬老愛心卡再擴大156據點　涵蓋農會、藥局及醫療院所", "竹縣東興圳光藝節12/5登場　9光影藝術裝置水光交織"];
@@ -166,22 +154,22 @@ const T_NEW=new Date('2027-01-01T00:00:00+08:00');
 
 /* 各案設定：座標都是設計稿 1541 寬的座標 */
 const D=[
- {k:'ny-A',name:'跨年 A',tag:'金藍煙火',img:'out/vec/ny-A_plate.png?v=4',
+ {k:'ny-A',name:'跨年 A',tag:'金藍煙火',img:'out/vec/ny-A_plate.png?v=5',
   nav:{x:415,w:1111,y:188,size:25,color:'#fff'},
   tools:{x:1198,y:42,icon:26,gap:19,pill:[109,31],color:'#fff',ico:'#fff'},
-  cd:'box5'},
- {k:'ny-B',name:'跨年 B',tag:'101 霓虹',img:'out/vec/ny-B_plate.png?v=4',
+  cd:'row4'},
+ {k:'ny-B',name:'跨年 B',tag:'101 霓虹',img:'out/vec/ny-B_plate.png?v=5',
   nav:{x:370,w:1112,y:195,size:25,color:'#fff'},
   tools:{x:1197,y:26,icon:26,gap:19,pill:[107,30],color:'#fff',ico:'#fff'},
   cd:'line4'},
- {k:'xmas-A',name:'聖誕 A',tag:'紅綠禮盒',img:'out/vec/xmas-A_plate.png?v=4',
+ {k:'xmas-A',name:'聖誕 A',tag:'紅綠禮盒',img:'out/vec/xmas-A_plate.png?v=5',
   nav:{x:335,w:1105,y:191,size:25,color:'#fff'},
   tools:{x:1165,y:131,icon:25,gap:19,pill:[110,31],color:'#fff',ico:'#fff'},
   mq:{x:707,y:57,w:375,size:19,color:'#fff'}},
- {k:'xmas-B',name:'聖誕 B',tag:'雪景小鎮',img:'out/vec/xmas-B_plate.png?v=4',
-  nav:{x:400,w:1112,y:195,size:25,color:'#e5311b',sep:'#9aa1a8'},
-  tools:{x:1192,y:41,icon:25,gap:19,pill:[110,30],color:'#fff',ico:'#fff',icoOp:.75},
-  mq:{x:803,y:116,w:341,size:19,color:'#0a9bd1'}}
+ {k:'xmas-B',name:'聖誕 B',tag:'雪景小鎮',W:1965.91,img:'out/vec/xmas-B_plate.png?v=6',
+  nav:{x:825,w:1112,y:195,size:25,color:'#e5311b',sep:'#9aa1a8'},
+  tools:{x:1617,y:41,icon:25,gap:19,pill:[110,30],color:'#fff',ico:'#fff',icoOp:.75},
+  mq:{x:1230,y:106,w:373,size:20,color:'#0a9bd1'}}
 ];
 
 const IC={
@@ -193,6 +181,7 @@ const IC={
 };
 const svg=(k,s)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${IC[k]}</svg>`;
 
+let DW=1541;   // 目前方案的設計稿寬度
 const $=id=>document.getElementById(id);
 const hd=$('hd'),ov=$('ov'),bg=$('bg'),tabs=$('tabs');
 let cur=0,timer=null;
@@ -213,16 +202,11 @@ function build(i){
      `<div class="pill" style="width:${px(t.pill[0])};height:${px(t.pill[1])};font-size:${px(18)}">搜尋</div>`+
      `<a href="#" onclick="return false" style="color:inherit;display:block;width:${px(t.icon)};height:${px(t.icon)}">${svg('sr','100%')}</a></div>`;
   /* 倒數 */
-  if(d.cd==='box5'){
-    const cx=[844,930,1016,1102];
-    h+=`<div class="cd" style="left:0;top:0;width:100%;height:100%;color:#f2b92c">`+
-       `<span class="burst" style="left:${px(738)};top:${px(22)}"></span><span class="burst" style="left:${px(1118)};top:${px(22)};animation-delay:-1.6s"></span>`+
-       `<div class="p5" style="left:${px(772)};top:${px(62)};width:${px(398)};height:${px(82)}">`+
-       [[12,14,0],[43,80,-1.1],[84,20,-.7],[66,74,-1.8]].map(a=>`<i style="left:${a[0]}%;top:${a[1]}%;animation-delay:${a[2]}s"></i>`).join('')+`</div>`+
-       `<div style="position:absolute;left:${px(772)};width:${px(400)};top:${px(41)};transform:translateY(-50%);text-align:center;font-weight:700;font-size:${px(26)};color:#e8b84a">距離2027年還有</div>`+
-       ['D','H','N','S'].map((k,j)=>`<div style="position:absolute;left:${px(cx[j]-50)};width:${px(100)};top:${px(94)};transform:translateY(-50%);text-align:center"><span class="num" id="n${k}" style="font-size:${px(52)};background:linear-gradient(#ffe59a,#f0b323 60%,#c98a12);-webkit-background-clip:text;background-clip:text;color:transparent">00</span></div>`+
-         `<div style="position:absolute;left:${px(cx[j]-50)};width:${px(100)};top:${px(131)};transform:translateY(-50%);text-align:center;font-weight:700;font-size:${px(13)};color:#f2b92c">${'日時分秒'[j]}</div>`+
-         (j?`<div class="vline" style="left:${px((cx[j]+cx[j-1])/2)};top:${px(72)};height:${px(62)}"></div>`:'')).join('')+`</div>`;
+  if(d.cd==='row4'){   // 12-03 客戶修改稿：單行倒數，底框與金線在畫布上
+    const at=(x,y,html,size,w)=>`<div style="position:absolute;left:${px(x)};top:${px(y)};transform:translate(-50%,-50%);white-space:nowrap;font-size:${px(size)};font-weight:${w}">${html}</div>`;
+    h+=`<div class="cd" style="left:0;top:0;width:100%;height:100%">`+at(895,113,'距離2027還有',22,400)+
+       ['D','H','N','S'].map((k,j)=>at([1010,1112,1214,1316][j],106,`<span class="num" id="n${k}" style="display:block;font-size:${px(52)}">00</span>`,52,900)+
+         at([1052,1156,1259,1361][j],113,'日時分秒'[j],22,400)).join('')+`</div>`;
   }
   if(d.cd==='line4'){
     h+=`<div class="cd" style="left:${px(836)};top:${px(104)};transform:translateY(-50%);display:flex;align-items:baseline;white-space:nowrap">`+
@@ -254,7 +238,7 @@ const fx=$('fx'),cx=fx.getContext('2d');
 /* 滑鼠互動：座標換成 1541 寬的設計稿座標；vx/vy 是游標速度（px/秒） */
 const PTR={x:-999,y:-999,vx:0,vy:0,in:false,_t:0};
 hd.addEventListener('pointermove',e=>{
-  const r=hd.getBoundingClientRect(),u=1541/r.width,x=(e.clientX-r.left)*u,y=(e.clientY-r.top)*u,now=performance.now();
+  const r=hd.getBoundingClientRect(),u=DW/r.width,x=(e.clientX-r.left)*u,y=(e.clientY-r.top)*u,now=performance.now();
   const dt=Math.max(8,now-PTR._t)/1000;
   PTR.vx=PTR._t?(x-PTR.x)/dt:0;PTR.vy=PTR._t?(y-PTR.y)/dt:0;PTR.x=x;PTR.y=y;PTR.in=true;PTR._t=now;
 });
@@ -326,10 +310,10 @@ const SCENES={
 /* 飄雪（只畫在天幕區 y<166，不蓋導覽帶） */
 function makeSnow(n,scale,speed){
   scale=scale||1;speed=speed||1;
-  const fl=Array.from({length:n},()=>{const big=Math.random()<.12,r=big?rnd(2.8,4.6):rnd(.9,2.3);return{x:rnd(0,1541),y:rnd(0,168),r:r*scale,v:(big?rnd(26,40):rnd(10,28))*speed,w:rnd(.4,1.4),p:rnd(0,6.28)}});
+  const fl=Array.from({length:n},()=>{const big=Math.random()<.12,r=big?rnd(2.8,4.6):rnd(.9,2.3);return{x:rnd(0,DW),y:rnd(0,168),r:r*scale,v:(big?rnd(26,40):rnd(10,28))*speed,w:rnd(.4,1.4),p:rnd(0,6.28)}});
   return (t,dt)=>{
-    cx.save();cx.beginPath();cx.rect(0,0,1541,166);cx.clip();cx.fillStyle='#fff';
-    for(const f of fl){f.y+=f.v*dt;if(f.y>170){f.y=-4;f.x=rnd(0,1541)}
+    cx.save();cx.beginPath();cx.rect(0,0,DW,166);cx.clip();cx.fillStyle='#fff';
+    for(const f of fl){f.y+=f.v*dt;if(f.y>170){f.y=-4;f.x=rnd(0,DW)}
       if(PTR.in){const dx=f.x-PTR.x,dy=f.y-PTR.y,d=Math.hypot(dx,dy);if(d<80&&d>.1){const p=(80-d)/80;f.x+=dx/d*p*220*dt;f.y+=dy/d*p*120*dt}}   // 游標會把雪吹開
       cx.globalAlpha=.6+.35*Math.min(1,f.r/3.4);cx.beginPath();cx.arc(f.x+Math.sin(t*f.w+f.p)*10,f.y,f.r,0,7);cx.fill()}
     cx.restore();cx.globalAlpha=1};
@@ -448,10 +432,10 @@ function startMotion(k){
   stopMotion();fitCanvas();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,fx.width,fx.height);
   intro();
   const draw=(SCENES2[k]||SCENES[k])();
-  if(RM){const rr=(devicePixelRatio||1)*hd.clientWidth/1541;cx.setTransform(rr,0,0,rr,0,0);draw(0,0);return}
+  if(RM){const rr=(devicePixelRatio||1)*hd.clientWidth/DW;cx.setTransform(rr,0,0,rr,0,0);draw(0,0);return}
   let raf,last=performance.now(),begin=last,alive=true;
   const loop=now=>{if(!alive)return;const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-begin)/1000;
-    const r=(devicePixelRatio||1)*hd.clientWidth/1541;
+    const r=(devicePixelRatio||1)*hd.clientWidth/DW;
     cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,fx.width,fx.height);cx.setTransform(r,0,0,r,0,0);
     draw(t,dt);
     raf=requestAnimationFrame(loop)};
@@ -459,12 +443,13 @@ function startMotion(k){
   stopFx=()=>{alive=false;cancelAnimationFrame(raf)};
 }
 
-function scale(){hd.style.setProperty('--u',(hd.clientWidth/1541)+'px');fitCanvas()}
+function scale(){hd.style.setProperty('--u',(hd.clientWidth/DW)+'px');fitCanvas()}
 
 function show(i){
   cur=(i+D.length)%D.length;
   [...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',j===cur));
-  hd.dataset.k=D[cur].k;build(cur);startMotion(D[cur].k);renderBrief(D[cur].k);
+  DW=D[cur].W||1541;hd.style.aspectRatio=DW+'/218.5';hd.parentNode.style.setProperty('--W',DW);
+  hd.dataset.k=D[cur].k;dispatchEvent(new Event('hdchange'));scale();build(cur);startMotion(D[cur].k);renderBrief(D[cur].k);
   try{history.replaceState(null,'','#'+D[cur].k)}catch(e){}
 }
 
@@ -486,15 +471,52 @@ scale();
 const h0=D.findIndex(d=>'#'+d.k===location.hash);
 Promise.all([loadSprites(),loadVec()]).then(()=>show(h0<0?0:h0));
 </script>
+<script src="mobile.js?v=8"></script>
 <script>
-/* 兩側：把底圖最外緣的直條延伸出去 */
+/* 版面：高度鎖定。加寬稿（聖誕 B）讓右側 1541 對齊內文，左邊延伸段向外長，窄螢幕裁左段 */
+/* 兩側：聖誕 B 接著畫飄雪與地面小白樹；其他三案把底圖最外緣的直條延伸出去 */
 (()=>{
   const st=document.querySelector('.stage'),c=document.createElement('canvas'),bg=document.getElementById('bg'),hd=document.getElementById('hd');
   c.id='side';st.prepend(c);const g=c.getContext('2d');
-  const paint=()=>{if(!bg.naturalWidth)return;c.width=st.clientWidth;c.height=hd.clientHeight;
-    const L=Math.ceil(hd.offsetLeft)+1,W=bg.naturalWidth,H=bg.naturalHeight,k=Math.max(2,Math.round(W/770));
-    if(L>1){g.drawImage(bg,0,0,k,H,0,0,L,c.height);g.drawImage(bg,W-k,0,k,H,c.width-L,0,L,c.height)}};
-  bg.addEventListener('load',paint);addEventListener('resize',paint);new ResizeObserver(paint).observe(hd);paint();
+  const H=+getComputedStyle(document.documentElement).getPropertyValue('--H')||170;
+  const layout=()=>{const sw=st.clientWidth,s=Math.min(H,sw*218.5/1541)/218.5,w=DW*s,ext=(DW-1541)*s;
+    let left=(sw-1541*s)/2-ext; if(sw>=w)left=Math.max(0,Math.min(left,sw-w));
+    hd.style.width=w+'px';hd.style.marginLeft=left+'px'};
+  const fl=Array.from({length:900},()=>{const big=Math.random()<.12;return{u:Math.random(),y:Math.random()*170,r:big?2.8+Math.random()*1.8:.9+Math.random()*1.4,v:big?26+Math.random()*14:10+Math.random()*18,w:.4+Math.random(),p:Math.random()*6.28}});
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let raf=0,last=0,t0=performance.now();
+  const size=()=>{const r=devicePixelRatio||1,W=Math.round(st.clientWidth*r),h=Math.round(hd.clientHeight*r);if(c.width!==W||c.height!==h){c.width=W;c.height=h}return r};
+  /* 每一列取邊緣 80px 的中位數色：光點、流星線不會被拉成橫條 */
+  let strip=null,stripSrc='';
+  const mkStrip=()=>{const W=bg.naturalWidth,h=bg.naturalHeight;
+    const t=document.createElement('canvas');t.width=80;t.height=h;const tg=t.getContext('2d',{willReadFrequently:true});
+    return [0,W-80].map(sx=>{const o=document.createElement('canvas');o.width=1;o.height=h;const og=o.getContext('2d'),out=og.createImageData(1,h);tg.clearRect(0,0,80,h);tg.drawImage(bg,sx,0,80,h,0,0,80,h);const d=tg.getImageData(0,0,80,h).data;
+      for(let y=0;y<h;y++){for(let ch=0;ch<3;ch++){const v=[];for(let x=0;x<80;x++)v.push(d[(y*80+x)*4+ch]);v.sort((a,b)=>a-b);out.data[y*4+ch]=v[40]}out.data[y*4+3]=255}
+      og.putImageData(out,0,0);return o})};
+  const edges=()=>{if(!bg.naturalWidth)return;size();g.setTransform(1,0,0,1,0,0);
+    if(stripSrc!==bg.src){strip=mkStrip();stripSrc=bg.src}
+    const r=devicePixelRatio||1,L=Math.ceil(hd.offsetLeft*r)+1,R=Math.floor((hd.offsetLeft+hd.offsetWidth)*r)-1;
+    if(L>1)g.drawImage(strip[0],0,0,L,c.height);if(c.width-R>1)g.drawImage(strip[1],R,0,c.width-R,c.height)};
+  const winter=now=>{
+    if(!hd.clientWidth)return;   // 手機版時桌機頭圖是藏起來的
+    const r=size(),dt=Math.min(.05,(now-(last||now))/1000);last=now;const t=(now-t0)/1000;
+    const u=hd.clientWidth/DW,x0=-hd.offsetLeft/u,x1=x0+st.clientWidth/u;
+    g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+    g.setTransform(r*u,0,0,r*u,hd.offsetLeft*r,0);
+    g.fillStyle='#91aab0';g.fillRect(x0-2,-2,x1-x0+4,170.6);
+    const w=vget('xmas-B','wtree');if(w)groundTrees(g,w,sideTreeXs(x0-40,x1+40),t);
+    g.fillStyle='#fff';
+    const span=x1-x0;
+    for(const f of fl){f.y+=f.v*dt;if(f.y>170){f.y=-4;f.u=Math.random()}
+      const x=x0+f.u*span+Math.sin(t*f.w+f.p)*10;if(x>8&&x<DW-8)continue;
+      if(f.y<166){g.globalAlpha=.6+.35*Math.min(1,f.r/3.4);g.beginPath();g.arc(x,f.y,f.r,0,7);g.fill()}}
+    g.globalAlpha=1;
+  };
+  const loop=now=>{winter(now);raf=requestAnimationFrame(loop)};
+  const refresh=()=>{cancelAnimationFrame(raf);last=0;layout();
+    if(hd.dataset.k==='xmas-B'){winter(performance.now());if(!calm)raf=requestAnimationFrame(loop)}else if(bg.complete)edges()};
+  addEventListener('hdchange',refresh);addEventListener('resize',refresh);bg.addEventListener('load',refresh);
+  new ResizeObserver(refresh).observe(hd);
 })();
 /* 最新跑條＋頭條輪播 */
 (()=>{
