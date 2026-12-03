@@ -3,8 +3,8 @@
 const VECS={};
 function loadVec(){
   const ks=['xmas-A','xmas-B','ny-B','ny-A'];
-  return Promise.all(ks.map(k=>fetch(`out/vec/${k}.json`).then(r=>r.json()).then(list=>Promise.all(list.map(s=>new Promise(ok=>{
-    const im=new Image();im.onload=()=>{s.img=im;ok(s)};im.onerror=()=>ok(s);im.src=s.src}))).then(l=>{VECS[k]=l})).catch(()=>{VECS[k]=[]})));
+  return Promise.all(ks.map(k=>fetch(`out/vec/${k}.json?v=4`).then(r=>r.json()).then(list=>Promise.all(list.map(s=>new Promise(ok=>{
+    const im=new Image();im.onload=()=>{s.img=im;ok(s)};im.onerror=()=>ok(s);im.src=s.src+'?v=4'}))).then(l=>{VECS[k]=l})).catch(()=>{VECS[k]=[]})));
 }
 const vget=(k,n)=>(VECS[k]||[]).find(s=>s.name===n&&s.img);
 const vkind=(k,kd)=>(VECS[k]||[]).filter(s=>s.kind===kd&&s.img);
@@ -25,6 +25,60 @@ function shimmer(s,t,period,alpha){
   g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(255,250,225,${alpha})`);g.addColorStop(1,'rgba(255,255,255,0)');
   _ox.globalCompositeOperation='source-atop';_ox.fillStyle=g;_ox.fillRect(0,0,W,H);
   cx.drawImage(_oc,s.x,s.y,s.w,s.h);
+}
+
+/* 由下往上的掃光（101 用） */
+function shimmerUp(s,t,period,alpha){
+  const W=Math.ceil(s.w*3),H=Math.ceil(s.h*3);if(_oc.width!==W||_oc.height!==H){_oc.width=W;_oc.height=H}
+  _ox.globalCompositeOperation='source-over';_ox.clearRect(0,0,W,H);_ox.drawImage(s.img,0,0,W,H);
+  const p=(t/period)%1.3-.15,y=H*(1-p),g=_ox.createLinearGradient(0,y-H*.09,0,y+H*.09);
+  g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(255,245,230,${alpha})`);g.addColorStop(1,'rgba(255,255,255,0)');
+  _ox.globalCompositeOperation='source-atop';_ox.fillStyle=g;_ox.fillRect(0,0,W,H);
+  cx.globalCompositeOperation='lighter';cx.drawImage(_oc,0,0,W,H,s.x,s.y,s.w,s.h);cx.globalCompositeOperation='source-over';
+}
+/* 底部波浪：鏡像接續成無縫長帶，向左流動，右端淡出 */
+const _bc=document.createElement('canvas'),_bx=_bc.getContext('2d');
+function flowBand(s,t){
+  const W=Math.round(s.w*2),H=Math.round(s.h*2)+16;if(_bc.width!==W||_bc.height!==H){_bc.width=W;_bc.height=H}
+  _bx.globalCompositeOperation='source-over';_bx.clearRect(0,0,W,H);
+  [[34,1,0],[-19,.55,430]].forEach(([speed,al,off],layer)=>{
+    const tile=W,period=tile*2;let x=-(((t*speed+off)*2%period)+period)%period;
+    _bx.globalAlpha=al;
+    for(let i=0;x<W;i++,x+=tile){const dy=8+Math.sin(t*1.6+layer*2)*4;_bx.save();
+      if(i%2){_bx.translate(x+tile,dy);_bx.scale(-1,1)}else _bx.translate(x,dy);
+      _bx.drawImage(s.img,0,0,tile+1,s.h*2);_bx.restore()}
+  });
+  _bx.globalAlpha=1;_bx.globalCompositeOperation='destination-in';
+  const g=_bx.createLinearGradient(0,0,W,0);g.addColorStop(0,'#000');g.addColorStop(.55,'#000');g.addColorStop(1,'rgba(0,0,0,0)');_bx.fillStyle=g;_bx.fillRect(0,0,W,H);
+  cx.drawImage(_bc,s.x,s.y-8,s.w,H/2);
+}
+/* 跨年 A 的天際線：城市（含零星亮窗）→ 摩天輪（轉動＋跑燈）→ 101（逐層點燈） */
+const WIN_A=Array.from({length:46},()=>({u:Math.random(),v:Math.random(),p:Math.random()*6.28,f:.6+Math.random()*1.8}));
+let _cityMask=null;
+function cityA(t,dt){
+  const k='ny-A',city=vget(k,'l_city'),wh=vget(k,'l_wheel'),base=vget(k,'l_wheelbase'),t1=vget(k,'l_101');
+  if(city){spr(city);
+    if(!_cityMask){const c=document.createElement('canvas');c.width=city.img.width;c.height=city.img.height;const x=c.getContext('2d');x.drawImage(city.img,0,0);_cityMask={d:x.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height,pts:null};
+      const m=_cityMask;m.pts=[];for(let n=0;n<4000&&m.pts.length<46;n++){const u=Math.random(),v=.42+Math.random()*.5;if(m.d[((v*m.h|0)*m.w+(u*m.w|0))*4+3]>170)m.pts.push([city.x+u*city.w,city.y+v*city.h])}}
+    cx.fillStyle='#ffd978';_cityMask.pts.forEach((p,i)=>{const w=WIN_A[i];const a=Math.max(0,Math.sin(t*w.f+w.p));cx.globalAlpha=a*a*.9;cx.fillRect(p[0]-.8,p[1]-1,1.8,2.2)});cx.globalAlpha=1}
+  if(wh){
+    const sp=spring('Awheel'),hit=PTR.in&&Math.hypot(PTR.x-wh.cx,PTR.y-wh.cy)<wh.w/2;
+    sp.w=(sp.w||.45);sp.w+=((hit?2.6:.45)-sp.w)*Math.min(1,dt*2.5);sp.rot=(sp.rot||0)+sp.w*dt;
+    rotAt(wh,wh.cx,wh.cy,sp.rot);
+    const R=wh.w*.455;cx.globalCompositeOperation='lighter';
+    for(let i=0;i<wh.n;i++){const a=sp.rot+i/wh.n*Math.PI*2+.13,on=Math.max(0,Math.sin(i*Math.PI*2/wh.n*3-t*(hit?9:4)));
+      const x=wh.cx+Math.cos(a)*R,y=wh.cy+Math.sin(a)*R;cx.globalAlpha=1;glow(x,y,2.5+3*on,'rgba(255,214,110,A)',.25+.7*on)}
+    cx.globalAlpha=1;glow(wh.cx,wh.cy,6,'rgba(255,226,150,A)',.6+.3*Math.sin(t*3));cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+  }
+  if(base)spr(base);
+  if(t1){spr(t1);
+    const hit=hitS(t1,3),mid=t1.x+t1.w/2,top=t1.y+t1.h*.17,step=t1.h*.0715,head=(t*(hit?9:3.2))%12;
+    cx.globalCompositeOperation='lighter';
+    for(let i=0;i<8;i++){const y=top+i*step+step*.5,d=head-(7-i),on=hit?.75+.25*Math.sin(t*12+i):(d>=0?Math.max(0,1-d/3.5):0);
+      if(on>.02){const hw=t1.w*.31;cx.globalAlpha=on*.85;cx.fillStyle='#ffd36a';for(let j=-2;j<=2;j++)cx.fillRect(mid+j*hw*.4-.7,y-1.4,1.4,2.8);cx.globalAlpha=1;glow(mid,y,t1.w*.55,'rgba(255,200,90,A)',on*.28)}}
+    cx.globalAlpha=1;glow(mid,t1.y+2,7,'rgba(255,90,90,A)',Math.max(0,Math.sin(t*3.4))*.95);
+    cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+  }
 }
 
 const SCENES2={
@@ -140,6 +194,23 @@ const SCENES2={
       for(let i=0;i<N;i++){const dy=Math.sin(i*.07+t*1.3)*6+Math.sin(i*.19-t*2.1)*2.5;cx.drawImage(wt.img,i*sw,0,sw+.5,wt.img.height,wt.x+i*dw,wt.y+dy,dw+.4,wt.h)}}
     const wr=vget(k,'bg_wave_right');if(wr){const M=Math.round(wr.h/3),sh=wr.img.height/M,dh=wr.h/M;
       for(let j=0;j<M;j++){const dx=Math.sin(j*.09+t*1.1)*7+Math.sin(j*.23-t*1.9)*3;cx.drawImage(wr.img,0,j*sh,wr.img.width,sh+.5,wr.x+dx,wr.y+j*dh,wr.w,dh+.4)}}
+    // ── 設計師拆層：光環 → 夕陽 → 101 → 彩帶 → 底部波浪（文字與煙火疊在上面） ──
+    const ring=vget(k,'l_ring'),sun=vget(k,'l_sun'),t1=vget(k,'l_101'),rib=vget(k,'l_ribbon'),bd=vget(k,'l_band');
+    const ov101=PTR.in&&PTR.x>tower.x&&PTR.x<tower.x+tower.w&&PTR.y>tower.y;
+    if(ring){const c=ring.cx,d=ring.cy;
+      for(let i=0;i<3;i++){const ph=(t*.32+i/3)%1,sc=1+ph*.42;cx.globalAlpha=(1-ph)*Math.min(1,ph*5)*.75;cx.save();cx.translate(c,d);cx.scale(sc,sc);cx.drawImage(ring.img,ring.x-c,ring.y-d,ring.w,ring.h);cx.restore()}
+      cx.globalAlpha=1;rotAt(ring,c,d,0,1+.025*Math.sin(t*2.4),1+.025*Math.sin(t*2.4))}
+    if(sun){const b=.5+.5*Math.sin(t*1.7);cx.globalCompositeOperation='lighter';glow(sun.cx,sun.cy,sun.r*1.5,'rgba(255,50,140,A)',.2+.22*b);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+      const sc=1+.022*Math.sin(t*1.7);rotAt(sun,sun.cx,sun.cy,0,sc,sc)}
+    {const bx=91+(PTR.in?(PTR.x-770)*.012:0),by=78+Math.sin(t*1.8)*7,g=cx.createLinearGradient(bx-5,by-5,bx+5,by+5);g.addColorStop(0,'#ff3c8c');g.addColorStop(1,'#8a1ee0');cx.fillStyle=g;cx.beginPath();cx.arc(bx,by,4.6,0,7);cx.fill()}
+    if(t1){spr(t1);
+      const sp=spring('N101'),hit=!!ov101;if(hit&&!sp.in)sp.v+=6;sp.in=hit;stepSpring(sp,90,6,dt);
+      cx.globalCompositeOperation='lighter';cx.globalAlpha=Math.min(1,.10+.16*(.5+.5*Math.sin(t*2.3))+(hit?.2:0)+Math.max(0,sp.a)*.4);spr(t1);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+      shimmerUp(t1,t,hit?1.1:2.6,.85)}
+    if(rib){const N=110,sw=rib.img.width/N,dw=rib.w/N,mx=PTR.in?clamp(1-Math.abs(PTR.x-180)/260,0,1):0;
+      for(let i=0;i<N;i++){const u=i/N,amp=(4+9*mx)*Math.sin(u*Math.PI)+2;const dy=Math.sin(u*9-t*2.6)*amp+Math.sin(u*4+t*1.4)*3;
+        cx.drawImage(rib.img,i*sw,0,sw+.6,rib.img.height,rib.x+i*dw+Math.sin(t*.8)*8,rib.y+dy,dw+.5,rib.h)}}
+    if(bd)flowBand(bd,t);
     cx.save();
     // 煙火：各自呼吸（縮放＋旋轉＋亮度），游標碰到會炸大一下
     vkind(k,'fw').forEach((s,i)=>{
@@ -203,7 +274,7 @@ const SCENES2={
   window.__nyAFire=(x,y)=>bursts.push(make(x,y,PAL[Math.floor(rnd(0,PAL.length))]));
   return (t,dt)=>{
     dt=dt||1/60;tt+=dt*.55;                                       // 慢動作
-    const sk=vget(k,'skyline');if(sk)spr(sk);
+    cityA(t,dt);
     const lg=vget(k,'logo');if(lg)spr(lg);
     // 5 組煙火圖層：放大呼吸、旋轉、亮度，游標碰到炸得更大
     vkind(k,'fw').forEach((s,i)=>{

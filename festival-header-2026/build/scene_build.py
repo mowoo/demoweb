@@ -72,7 +72,11 @@ def run(k,CFG):
             res.append(dict(name=nm,kind='letter',line=ln,src=fn.replace(chr(92),'/'),x=x0,y=y0,w=x1-x0,h=y1-y0,n=len(g)))
     # 底圖：其餘原子
     plate_ids=[a['i'] for a in live if a['i'] not in owner]
-    pm=P.render(plate_ids,2,alpha=False);pm.save(f'{OUT}/{k}_plate.png')
+    pm=P.render(plate_ids,2,alpha=bool(CFG.get('bg')));pm.save(f'{OUT}/{k}_plate.png')
+    if CFG.get('bg'):
+        from PIL import Image
+        fg=Image.open(f'{OUT}/{k}_plate.png').convert('RGBA')
+        under=Image.new('RGBA',fg.size,CFG['bg']+(255,));under.alpha_composite(fg);under.convert('RGB').save(f'{OUT}/{k}_plate.png')
     json.dump(res,open(f'{OUT}/{k}.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
     print(k,'objects',len(res),'plate atoms',len(plate_ids),'removed',sum(1 for v in owner.values() if v[0]=='remove'))
     for d in res:print(' ',d['name'],d['kind'],round(d['x']),round(d['y']),round(d['w']),round(d['h']),'n',d['n'])
@@ -123,7 +127,7 @@ def cfg_xmasB():
 
 # ------------------------------------------------------------------ 跨年 B
 def cfg_nyB():
-    rem=[R((365,176,1490,214),big=15000),R((0,0,1541,60),idx=(4,4),big=15000),
+    rem=[R((-20,-20,1561,260),idx=(0,0),big=10**7),R((365,176,1490,214),big=15000),R((0,0,1541,60),idx=(4,4),big=15000),
          R((0,0,1541,219),idx=(144,163),big=15000)]                        # 倒數字（連同「距離2027還有」）
     def custom(info,live):
         by={a['i']:a for a in live}
@@ -133,18 +137,19 @@ def cfg_nyB():
                 ('t_2027','text',g(96,99),None),('t_new','text',g(100,106),None),('t_happy','text',g(107,111),None),
                 ('logo','logo',[229],None),('gold_top','line',[226],None),('gold_bot','line',[227],None),
                 ('cd_panel','panel',[143],None),('bg_wave_top','bgwave',[5],None),('bg_wave_right','bgwave',[3],None)]
-    return dict(remove=rem,objects=[],custom=custom)
+    return dict(remove=rem,objects=[],custom=custom,bg=(0,0,0))
 
 # ------------------------------------------------------------------ 跨年 A
 def cfg_nyA():
-    rem=[R((410,168,1530,208),big=15000),R((0,0,1541,219),idx=(34,35),big=15000),R((0,0,1541,219),idx=(32,32),big=15000)]
+    rem=[R((410,168,1530,208),big=15000),R((0,0,1541,219),idx=(34,35),big=15000),R((0,0,1541,219),idx=(32,32),big=15000),
+         R((-20,-20,1561,260),idx=(1,1),big=10**7),R((-20,-20,1561,260),idx=(33,33),big=10**7)]
     objs=[]
     objs.append(('logo','logo',[R((28,38,202,106),big=30000)],None))
     for nm,b in dict(fw1=(180,15,240,78),fw2=(104,120,160,172),fw3=(682,34,720,74),fw4=(1198,92,1270,162),fw5=(1286,62,1385,165)).items():
         objs.append((nm,'fw',[R(b)],None))
     objs.append(('t_2027','text',[R((299,50,472,120),big=15000)],None))
     objs.append(('t_happy','text',[R((484,44,736,132),big=15000)],None))
-    objs.append(('skyline','skyline',[R((0,0,1541,219),idx=(1,1),big=30000)],None))
+
     return dict(remove=rem,objects=objs)
 
 CFGS={'xmas-A':cfg_xmasA,'xmas-B':cfg_xmasB,'ny-B':cfg_nyB,'ny-A':cfg_nyA}

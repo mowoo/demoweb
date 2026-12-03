@@ -80,13 +80,42 @@
 "n": 14
 },
 {
-"name": "skyline",
-"kind": "skyline",
-"src": "out/vec/ny-A_skyline.png",
-"x": 0,
-"y": 56,
-"w": 493,
-"h": 162.4969940185547,
-"n": 1
+"name": "l_city",
+"kind": "layer",
+"src": "out/vec/ny-A_l_city.png",
+"x": 0.0,
+"y": 108.84583333333333,
+"w": 490.51,
+"h": 110.65833333333333
+},
+{
+"name": "l_wheel",
+"kind": "layer",
+"src": "out/vec/ny-A_l_wheel.png",
+"x": 402.62,
+"y": 129.0,
+"w": 79.60999999999999,
+"h": 79.60999999999999,
+"cx": 442.33,
+"cy": 168.71,
+"n": 26
+},
+{
+"name": "l_wheelbase",
+"kind": "layer",
+"src": "out/vec/ny-A_l_wheelbase.png",
+"x": 412.12,
+"y": 164.91,
+"w": 60.419999999999995,
+"h": 52.059999999999995
+},
+{
+"name": "l_101",
+"kind": "layer",
+"src": "out/vec/ny-A_l_101.png",
+"x": 241.68,
+"y": 57.0,
+"w": 29.759999999999998,
+"h": 153.84
 }
 ]
