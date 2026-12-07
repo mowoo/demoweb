@@ -3,8 +3,8 @@
 const VECS={};
 function loadVec(){
   const ks=['xmas-A','xmas-B','ny-B','ny-A'];
-  return Promise.all(ks.map(k=>fetch(`out/vec/${k}.json?v=5`).then(r=>r.json()).then(list=>Promise.all(list.map(s=>new Promise(ok=>{
-    const im=new Image();im.onload=()=>{s.img=im;ok(s)};im.onerror=()=>ok(s);im.src=s.src+'?v=5'}))).then(l=>{VECS[k]=l})).catch(()=>{VECS[k]=[]})));
+  return Promise.all(ks.map(k=>fetch(`out/vec/${k}.json?v=9`).then(r=>r.json()).then(list=>Promise.all(list.map(s=>new Promise(ok=>{
+    const im=new Image();im.onload=()=>{s.img=im;ok(s)};im.onerror=()=>ok(s);im.src=s.src+'?v=9'}))).then(l=>{VECS[k]=l})).catch(()=>{VECS[k]=[]})));
 }
 const vget=(k,n)=>(VECS[k]||[]).find(s=>s.name===n&&s.img);
 const vkind=(k,kd)=>(VECS[k]||[]).filter(s=>s.kind===kd&&s.img);
@@ -361,3 +361,42 @@ const SCENES2={
     const r=el.getBoundingClientRect(),u=1541/r.width;window.__nyAFire((e.clientX-r.left)*u,(e.clientY-r.top)*u);
   });
 })();
+
+/* 跨年 A 的煙火場：客戶版頭圖兩側的空白處也放（Charles 12-07：「動態煙火效果擴大」）。
+   做法同頭圖裡的慢動作煙火（單圈／雙圈／牡丹／垂柳＋拖尾），在 g 上畫，座標＝設計稿單位；zones() 回傳 [[x0,x1,y0,y1],…]。 */
+function makeFwField(g,zones){
+  const PAL=[['#ffd76a','#ffb830','#fff1b8'],['#ffffff','#cfe8ff','#9ec9ff'],['#ffb36a','#ff7a5a','#ffe0a0'],['#ffd76a','#ff9ad0','#ffffff']];
+  let bursts=[],nextAt=0,tt=0;
+  const make=(x,y,pal)=>{
+    const type=Math.floor(rnd(0,4)),n=Math.floor(rnd(90,150)),ps=[];
+    for(let i=0;i<n;i++){
+      let a=i/n*Math.PI*2,v=rnd(170,250),kk=1.1,gr=26,life=rnd(2.6,3.6);
+      if(type===0)v=rnd(210,240);
+      if(type===1)v=(i%2?rnd(110,140):rnd(220,250));
+      if(type===2){a+=rnd(-.2,.2);v=rnd(60,260)}
+      if(type===3){v=rnd(150,230);kk=.85;gr=95;life=rnd(3.2,4.2)}
+      ps.push({a,v,k:kk,g:gr,L:life,c:pal[i%pal.length],tw:rnd(0,6.28)});
+    }
+    return {x,y,t:tt,ps};
+  };
+  return (dt,live)=>{
+    tt+=dt*.55;
+    const Z=zones();
+    if(live!==false&&Z.length&&tt>=nextAt){const z=Z[Math.floor(rnd(0,Z.length))];bursts.push(make(rnd(z[0],z[1]),rnd(z[2],z[3]),PAL[Math.floor(rnd(0,PAL.length))]));nextAt=tt+rnd(.16,.34)/Math.max(1,Z.length/2)}
+    bursts=bursts.filter(b=>tt-b.t<4.4);
+    g.save();g.globalCompositeOperation='lighter';
+    for(const b of bursts){
+      const tau=tt-b.t;
+      if(tau<.5){const f=1-tau/.5,R=90*(1-f)+30,gr=g.createRadialGradient(b.x,b.y,0,b.x,b.y,R);gr.addColorStop(0,`rgba(255,236,190,${.9*f})`);gr.addColorStop(1,'rgba(255,236,190,0)');g.globalAlpha=1;g.fillStyle=gr;g.fillRect(b.x-R,b.y-R,R*2,R*2)}
+      for(const p of b.ps){
+        if(tau>p.L)continue;
+        const pos=u=>{const d=p.v*(1-Math.exp(-p.k*u))/p.k;return [b.x+Math.cos(p.a)*d,b.y+Math.sin(p.a)*d+p.g*u*u*.5]};
+        const [x,y]=pos(tau),[x0,y0]=pos(Math.max(0,tau-.18));
+        const f=1-tau/p.L,al=Math.max(0,f)*(.75+.25*Math.sin(tau*14+p.tw));
+        g.globalAlpha=al*.55;g.strokeStyle=p.c;g.lineWidth=1.6*f+.4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x,y);g.stroke();
+        g.globalAlpha=al;g.fillStyle=p.c;g.beginPath();g.arc(x,y,2.4*f+.7,0,7);g.fill();
+      }
+    }
+    g.restore();
+  };
+}

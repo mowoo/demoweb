@@ -24,7 +24,7 @@ def put(k,entries,drop=()):
 
 # ---------------- 跨年 A
 A='src/layers/A/';SKY_Y=56
-others=save('ny-A','l_city',load(A+'其他.png'),0,SKY_Y+60.3/3,.6775/3,alpha=.78)
+others=save('ny-A','l_city',load(A+'其他_客庄.png'),0,SKY_Y+60.3/3,.6775/3,alpha=.78)
 t101=save('ny-A','l_101',load(A+'台北101透明剪影.png'),687.6/3,SKY_Y-4.2/3,.720/3,alpha=.8)
 # 摩天輪：轉輪＝取最上方乾淨的一格，旋轉複製 26 份（腳架不跟著轉）；腳架＋底座另存
 F=np.array(load(A+'摩天輪剪影.png'));H,W=F.shape[:2];HUB=(237,219);N=26;R=214
@@ -80,4 +80,13 @@ Image.fromarray(a.astype(np.uint8)).save(f'{OUT}/ny-B_cd_panel_soft.png')
 p=f'{OUT}/ny-B.json';L=json.load(open(p,encoding='utf-8'))
 for e in L:
     if e['name']=='cd_panel': e['src']=f'{OUT}/ny-B_cd_panel_soft.png'
+json.dump(L,open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=0)
+
+# 跨年 A 倒數底（12-03 客戶新稿）：同樣是硬邊矩形，照跨年 B 的做法羽化（Charles 12/7：「我記得生硬框有修掉」）
+a=np.array(load(f'{OUT}/ny-A_cd_panel.png')).astype(np.float32);H,W=a.shape[:2]
+a[:,:,3]*=ramp(H,.3)[:,None]*ramp(W,.16)[None,:]
+Image.fromarray(a.astype(np.uint8)).save(f'{OUT}/ny-A_cd_panel_soft.png')
+p=f'{OUT}/ny-A.json';L=json.load(open(p,encoding='utf-8'))
+for e in L:
+    if e['name']=='cd_panel': e['src']=f'{OUT}/ny-A_cd_panel_soft.png'
 json.dump(L,open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=0)

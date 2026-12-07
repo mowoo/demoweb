@@ -71,8 +71,8 @@ body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft
   <p class="cap"><b>預覽說明</b>　倒數為即時計算（距 2027/01/01 00:00，台灣時間）；跑馬燈標題為示意，上線時換成真實新聞；導覽、社群圖示、搜尋框為可點的網頁元件，不是圖片。此頁為桌機寬版（設計稿尺寸 1541 寬，等比縮放）。</p>
 </div>
 <section class="brief" id="brief"></section>
-<script src="brief.js?v=5"></script>
-<script src="motion2.js?v=5"></script>
+<script src="brief.js?v=9"></script>
+<script src="motion2.js?v=10"></script>
 <script>
 const NAV=['生活','客庄','美食旅遊','影音','投票','話題','論壇','要聞','專題','國際','新聞學客語'];
 const HEADLINES=['【示意】縣市長選後首週　客庄議題進入施政盤點','【示意】客語認證報名開跑　線上課程同步開放','【示意】新年度客家文化活動一覽　揭開序幕','【示意】聖誕節市集走進客庄　在地小農限定登場'];
@@ -80,15 +80,15 @@ const T_NEW=new Date('2027-01-01T00:00:00+08:00');
 
 /* 各案設定：座標都是設計稿 1541 寬的座標 */
 const D=[
- {k:'ny-A',name:'跨年 A',tag:'金藍煙火',img:'out/vec/ny-A_plate.png?v=5',
+ {k:'ny-A',name:'跨年 A',tag:'金藍煙火',img:'out/vec/ny-A_plate.png?v=9',
   nav:{x:415,w:1111,y:188,size:25,color:'#fff'},
   tools:{x:1198,y:42,icon:26,gap:19,pill:[109,31],color:'#fff',ico:'#fff'},
   cd:'row4'},
- {k:'ny-B',name:'跨年 B',tag:'101 霓虹',img:'out/vec/ny-B_plate.png?v=5',
+ {k:'ny-B',name:'跨年 B',tag:'101 霓虹',img:'out/vec/ny-B_plate.png?v=9',
   nav:{x:370,w:1112,y:195,size:25,color:'#fff'},
   tools:{x:1197,y:26,icon:26,gap:19,pill:[107,30],color:'#fff',ico:'#fff'},
   cd:'line4'},
- {k:'xmas-A',name:'聖誕 A',tag:'紅綠禮盒',img:'out/vec/xmas-A_plate.png?v=5',
+ {k:'xmas-A',name:'聖誕 A',tag:'紅綠禮盒',img:'out/vec/xmas-A_plate.png?v=9',
   nav:{x:335,w:1105,y:191,size:25,color:'#fff'},
   tools:{x:1165,y:131,icon:25,gap:19,pill:[110,31],color:'#fff',ico:'#fff'},
   mq:{x:707,y:57,w:375,size:19,color:'#fff'}},
@@ -397,6 +397,6 @@ scale();
 const h0=D.findIndex(d=>'#'+d.k===location.hash);
 Promise.all([loadSprites(),loadVec()]).then(()=>show(h0<0?0:h0));
 </script>
-<script src="mobile.js?v=8"></script>
+<script src="mobile.js?v=13"></script>
 </body>
 </html>

@@ -72,7 +72,7 @@
 {
 "name": "cd_panel",
 "kind": "panel",
-"src": "out/vec/ny-A_cd_panel.png",
+"src": "out/vec/ny-A_cd_panel_soft.png",
 "x": 796,
 "y": 70,
 "w": 632,

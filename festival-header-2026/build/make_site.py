@@ -83,6 +83,7 @@ body{background:#fff;color:#222}
 .stage{max-width:none;position:relative;overflow:hidden}
 .stage>.hd{z-index:1}
 #side{position:absolute;inset:0;width:100%;height:100%}
+#sidefx{position:absolute;left:0;top:0;width:100%;height:calc(var(--H)*1px);z-index:2;pointer-events:none;display:none}
 .site{max-width:1232px;margin:0 auto;padding:22px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:60px}
 .site a{color:inherit;text-decoration:none}
 .ph{display:block;overflow:hidden;border-radius:4px;background:#eceef0;aspect-ratio:16/9}
@@ -125,6 +126,12 @@ aside li b{flex:none;width:28px;height:28px;border-radius:50%;background:#c48be8
 aside li a:hover span{color:#7d3fb0}
 .ad{display:block;margin-bottom:22px}.ad img{width:100%;display:block}
 footer{background:#6f8093;color:#fff;text-align:center;padding:34px 16px;font-size:14px}
+/* 聖誕兩案：整頁底色變淡冰藍，整頁飄雪（客戶 12-07：「想讓網站底色像去年一樣能飄雪」） */
+body{transition:background-color .6s}
+body.xmas{background:#e6eef2}
+#snowbg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s}
+body.xmas #snowbg{opacity:1}
+.stage,.site,footer{position:relative;z-index:1}
 /* 四案切換：頁面最上方 */
 .sw{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #d6dbe1;padding:10px 16px;display:flex;justify-content:center}
 .sw .tabs{flex-wrap:nowrap;white-space:nowrap}
@@ -172,10 +179,55 @@ JS = """
     g.globalAlpha=1;
   };
   const loop=now=>{winter(now);raf=requestAnimationFrame(loop)};
-  const refresh=()=>{cancelAnimationFrame(raf);last=0;layout();
-    if(hd.dataset.k==='xmas-B'){winter(performance.now());if(!calm)raf=requestAnimationFrame(loop)}else if(bg.complete)edges()};
+  /* 跨年 A：兩側空白處也放慢動作煙火（畫在頭圖上方的透明畫布，加亮混合，跨進頭圖的部分會和原本的煙火疊在一起） */
+  const fc=document.createElement('canvas');fc.id='sidefx';st.appendChild(fc);const fg=fc.getContext('2d');
+  let fraf=0,flast=0,field=null;
+  const zones=()=>{const u=hd.clientWidth/DW,x0=-hd.offsetLeft/u,x1=x0+st.clientWidth/u,z=[];
+    if(x0<-30)z.push([x0+15,Math.min(40,x0+460),8,165]);
+    if(x1>DW+30)z.push([Math.max(DW-40,x1-460),x1-15,8,165]);return z};
+  /* 頭圖邊緣的接縫：把兩側底色直條在頭圖內側 90 單位內淡出，蓋掉明暗落差（Charles 12-07：「這裡還是有切斷感」） */
+  let seam=null,seamKey='';
+  const mkSeam=(r,u)=>{const key=[fc.width,fc.height,hd.offsetLeft,hd.clientWidth,stripSrc].join();if(key===seamKey)return;seamKey=key;seam=null;
+    if(!strip||stripSrc!==bg.src)return;
+    const sw=Math.round(90*u*r),h=fc.height,L=Math.round(hd.offsetLeft*r),R=Math.round((hd.offsetLeft+hd.clientWidth)*r);
+    const one=(img,left)=>{const o=document.createElement('canvas');o.width=sw;o.height=h;const q=o.getContext('2d');q.drawImage(img,0,0,sw,h);
+      const gr=q.createLinearGradient(0,0,sw,0);gr.addColorStop(left?0:1,'rgba(0,0,0,.9)');gr.addColorStop(left?1:0,'rgba(0,0,0,0)');
+      q.globalCompositeOperation='destination-in';q.fillStyle=gr;q.fillRect(0,0,sw,h);return o};
+    seam=[];if(L>1)seam.push([one(strip[0],true),L]);if(fc.width-R>1)seam.push([one(strip[1],false),R-sw])};
+  const fxLoop=now=>{const dt=Math.min(.05,(now-(flast||now))/1000);flast=now;
+    const r=devicePixelRatio||1,u=hd.clientWidth/DW;
+    if(fc.width!==Math.round(st.clientWidth*r)||fc.height!==Math.round(hd.clientHeight*r)){fc.width=Math.round(st.clientWidth*r);fc.height=Math.round(hd.clientHeight*r)}
+    fg.setTransform(1,0,0,1,0,0);fg.clearRect(0,0,fc.width,fc.height);
+    mkSeam(r,u);if(seam)for(const [o,x] of seam)fg.drawImage(o,x,0);
+    fg.setTransform(r*u,0,0,r*u,hd.offsetLeft*r,0);
+    field(dt);fraf=requestAnimationFrame(fxLoop)};
+  const refresh=()=>{cancelAnimationFrame(raf);cancelAnimationFrame(fraf);flast=0;layout();
+    const ny=hd.dataset.k==='ny-A';fc.style.display=ny?'block':'none';
+    if(ny&&!field)field=makeFwField(fg,zones);
+    if(hd.dataset.k==='xmas-B'){winter(performance.now());if(!calm)raf=requestAnimationFrame(loop)}else if(bg.complete)edges();
+    if(ny&&!calm)fraf=requestAnimationFrame(fxLoop)};
   addEventListener('hdchange',refresh);addEventListener('resize',refresh);bg.addEventListener('load',refresh);
   new ResizeObserver(refresh).observe(hd);
+})();
+/* 整頁飄雪（聖誕案才開；省電：切走就停） */
+(()=>{
+  const c=document.createElement('canvas');c.id='snowbg';document.body.prepend(c);const g=c.getContext('2d');
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let fl=[],raf=0,last=0,w=0,h=0,r=1;
+  const make=()=>{const n=Math.min(170,Math.round(innerWidth*innerHeight/9000));
+    fl=Array.from({length:n},()=>{const z=Math.random();return{x:Math.random()*w,y:Math.random()*h,z,r:1.2+z*z*4.2,v:14+z*46,s:.35+Math.random()*1.1,p:Math.random()*6.28}})};
+  const size=()=>{r=devicePixelRatio||1;w=innerWidth;h=innerHeight;c.width=Math.round(w*r);c.height=Math.round(h*r);make()};
+  const draw=(t,dt)=>{g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+    for(const f of fl){f.y+=f.v*dt;if(f.y>h+8){f.y=-8;f.x=Math.random()*w}
+      const x=f.x+Math.sin(t*f.s+f.p)*(8+f.z*16);
+      g.globalAlpha=.55+.4*f.z;g.fillStyle='#fff';g.shadowColor='rgba(120,150,170,.55)';g.shadowBlur=f.z>.6?5:2;
+      g.beginPath();g.arc(x,f.y,f.r,0,7);g.fill()}
+    g.shadowBlur=0;g.globalAlpha=1};
+  const loop=now=>{const dt=Math.min(.05,(now-(last||now))/1000);last=now;draw(now/1000,dt);raf=requestAnimationFrame(loop)};
+  const refresh=()=>{const on=/^xmas/.test(document.getElementById('hd').dataset.k||'');
+    document.body.classList.toggle('xmas',on);cancelAnimationFrame(raf);last=0;
+    if(!on)return;size();draw(0,0);if(!calm)raf=requestAnimationFrame(loop)};
+  addEventListener('hdchange',refresh);addEventListener('resize',()=>{if(document.body.classList.contains('xmas'))refresh()});
 })();
 /* 最新跑條＋頭條輪播 */
 (()=>{
