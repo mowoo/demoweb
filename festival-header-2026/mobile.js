@@ -93,7 +93,7 @@
     fbT+=dt*.55;
     if(fbT>=fbNext&&dt>0){const type=Math.floor(Math.random()*3),n=44+Math.floor(Math.random()*20),pal=fbPal[Math.floor(Math.random()*3)];
       fb.push({x:z[0]+Math.random()*(z[1]-z[0]),y:z[2]+Math.random()*(z[3]-z[2]),t:fbT,ps:Array.from({length:n},(_,i)=>({a:i/n*Math.PI*2+(type===2?(Math.random()-.5)*.3:0),v:(type===1?(i%2?24:42):type===2?18+Math.random()*30:42)*(.9+Math.random()*.2),g:type===2?26:7,L:2.6+Math.random()*.9,c:pal[i%3]}))});
-      fbNext=fbT+.5+Math.random()*.5}
+      fbNext=fbT+.2+Math.random()*.25}
     fb=fb.filter(b=>fbT-b.t<3.6);
     g.save();g.globalCompositeOperation='lighter';
     for(const b of fb){const tau=fbT-b.t;
@@ -103,6 +103,17 @@
     g.restore();g.globalAlpha=1}
   const logo=(x,y,k)=>{const lg=v('logo','ny-A'); if(lg)at(x,y,k,lg.x,lg.y,()=>spr(lg))};
   const stretch=k=>{const p=plate(k);if(p.complete&&p.naturalWidth)g.drawImage(p,0,0,p.naturalWidth,p.naturalHeight,0,0,W,H)};
+  const glw=(x,y,r,col,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col.replace('A',a));q.addColorStop(1,col.replace('A',0));g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
+  let cityPts=null,wSp=.45,wRot=0;const PM={x:-999,y:-999,in:false};
+  {const pm=e=>{const r=art.getBoundingClientRect();PM.x=(e.clientX-r.left)/r.width*W;PM.y=(e.clientY-r.top)/r.height*H;PM.in=true};
+   art.addEventListener('pointermove',pm);art.addEventListener('pointerdown',pm);
+   ['pointerleave','pointerup','pointercancel'].forEach(n=>art.addEventListener(n,()=>{PM.in=false}))}
+  const _oc=document.createElement('canvas'),_ox=_oc.getContext('2d');
+  const shimmerM=(q,t,period,alpha)=>{const SW=Math.ceil(q.w*3),SH=Math.ceil(q.h*3);if(_oc.width!==SW||_oc.height!==SH){_oc.width=SW;_oc.height=SH}
+    _ox.globalCompositeOperation='source-over';_ox.clearRect(0,0,SW,SH);_ox.drawImage(q.img,0,0,SW,SH);
+    const p=(t/period)%1.6-.3,x=p*SW*1.3-SW*.15,gr=_ox.createLinearGradient(x-SW*.12,0,x+SW*.12,SH*.4);
+    gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(255,250,225,${alpha})`);gr.addColorStop(1,'rgba(255,255,255,0)');
+    _ox.globalCompositeOperation='source-atop';_ox.fillStyle=gr;_ox.fillRect(0,0,SW,SH);g.drawImage(_oc,q.x,q.y,q.w,q.h)};
   const flakesB=snowFlakes(80), flakesA=snowFlakes(60);
 
   /* ===== 聖誕 B ===== */
@@ -160,14 +171,44 @@
   /* ===== 跨年 A：金藍煙火＋金字，倒數在底下一條金框 ===== */
   function sceneNA(t,dt){
     stretch('ny-A');
-    /* 右下：客庄／城市剪影（站在倒數框上緣） */
-    const city=v('l_city','ny-A');
-    if(city)at(196,63,.39,city.x,city.y,()=>spr(city));
-    const w=v('l_wheel','ny-A'),wb=v('l_wheelbase','ny-A'),t1=v('l_101','ny-A');
-    fwBursts(t,dt,[150,382,8,92]);
+    /* 右側底色改藍色夜空，剪影才看得清楚 */
+    if(!window.__skyNA){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+      const vg=x.createLinearGradient(0,0,0,108);vg.addColorStop(0,'#0c3a80');vg.addColorStop(.55,'#1857a8');vg.addColorStop(1,'#2f78c8');
+      x.fillStyle=vg;x.fillRect(0,0,W,108);x.globalCompositeOperation='destination-in';
+      const hg=x.createLinearGradient(80,0,230,0);hg.addColorStop(0,'rgba(0,0,0,0)');hg.addColorStop(1,'rgba(0,0,0,1)');
+      x.fillStyle=hg;x.fillRect(0,0,W,H);window.__skyNA=c}
+    g.drawImage(window.__skyNA,0,0);
+    /* 右下：跟桌機一樣的剪影組（客庄＋101＋摩天輪），右下角對齊倒數框上緣 */
+    const city=v('l_city','ny-A'),w=v('l_wheel','ny-A'),wb=v('l_wheelbase','ny-A'),t1=v('l_101','ny-A');
+    const hx=(PM.x-410)/.5+491,hy=(PM.y-106)/.5+220;
+    at(410,106,.5,491,220,()=>{
+      if(city){spr(city);
+        if(!cityPts){const c=document.createElement('canvas');c.width=city.img.width;c.height=city.img.height;const x=c.getContext('2d');x.drawImage(city.img,0,0);const d=x.getImageData(0,0,c.width,c.height).data;
+          cityPts=[];for(let n=0;n<4000&&cityPts.length<46;n++){const u=Math.random(),vv=.42+Math.random()*.5;if(d[((vv*c.height|0)*c.width+(u*c.width|0))*4+3]>170)cityPts.push([city.x+u*city.w,city.y+vv*city.h,Math.random()*6.28,.6+Math.random()*1.8])}}
+        g.fillStyle='#ffd978';cityPts.forEach(p=>{const a=Math.max(0,Math.sin(t*p[3]+p[2]));g.globalAlpha=a*a*.9;g.fillRect(p[0]-.8,p[1]-1,1.8,2.2)});g.globalAlpha=1}
+      if(w){const hit=PM.in&&Math.hypot(hx-w.cx,hy-w.cy)<w.w/2;
+        wSp=wSp+((hit?2.6:.45)-wSp)*Math.min(1,dt*2.5);wRot+=wSp*dt;
+        g.save();g.translate(w.cx,w.cy);g.rotate(wRot);g.translate(-w.cx,-w.cy);spr(w);g.restore();
+        const R=w.w*.455;g.globalCompositeOperation='lighter';
+        for(let n=0;n<w.n;n++){const a=wRot+n/w.n*Math.PI*2+.13,on=Math.max(0,Math.sin(n*Math.PI*2/w.n*3-t*(hit?9:4)));
+          glw(w.cx+Math.cos(a)*R,w.cy+Math.sin(a)*R,2.5+3*on,'rgba(255,214,110,A)',.25+.7*on)}
+        glw(w.cx,w.cy,6,'rgba(255,226,150,A)',.6+.3*Math.sin(t*3));g.globalCompositeOperation='source-over'}
+      if(wb)spr(wb);
+      if(t1){spr(t1);
+        const hit=PM.in&&hx>t1.x-3&&hx<t1.x+t1.w+3&&hy>t1.y-3&&hy<t1.y+t1.h+3,mid=t1.x+t1.w/2,top=t1.y+t1.h*.17,step=t1.h*.0715,head=(t*(hit?9:3.2))%12;
+        g.globalCompositeOperation='lighter';
+        for(let n=0;n<8;n++){const y=top+n*step+step*.5,d=head-(7-n),on=hit?.75+.25*Math.sin(t*12+n):(d>=0?Math.max(0,1-d/3.5):0);
+          if(on>.02){const hw=t1.w*.31;g.globalAlpha=on*.85;g.fillStyle='#ffd36a';for(let q=-2;q<=2;q++)g.fillRect(mid+q*hw*.4-.7,y-1.4,1.4,2.8);g.globalAlpha=1;glw(mid,y,t1.w*.55,'rgba(255,200,90,A)',on*.28)}}
+        glw(mid,t1.y+2,7,'rgba(255,90,90,A)',Math.max(0,Math.sin(t*3.4))*.95);
+        g.globalCompositeOperation='source-over';g.globalAlpha=1}
+    });
+    fwBursts(t,dt,[60,384,6,98]);
     const fw=n=>v(n,'ny-A');
-    burst(fw('fw1'),226,22,46,t,0); burst(fw('fw4'),352,62,50,t,1);
-    at(8,50,.46,245,36,()=>{spr(v('t_2027','ny-A'));spr(v('t_happy','ny-A'))});
+    burst(fw('fw1'),226,22,46,t,0); burst(fw('fw4'),352,62,50,t,1); burst(fw('fw2'),150,16,36,t,2); burst(fw('fw3'),300,34,38,t,3);
+    at(-13,50,.46,245,36,()=>{
+      const y27=v('t_2027','ny-A'),hp=v('t_happy','ny-A'),nw=v('t_new','ny-A');
+      if(y27){spr(y27);shimmerM(y27,t,4.5,.9)}
+      [hp,nw].forEach((q,i)=>{if(!q)return;spr(q);g.globalCompositeOperation='lighter';g.globalAlpha=i?.18+.18*Math.sin(t*1.8+.8):.15+.15*Math.sin(t*1.7);spr(q);g.globalCompositeOperation='source-over';g.globalAlpha=1})});
     logo(12,7,.52);
   }
   /* ===== 跨年 B：霓虹 101＋粉紅字，右邊藍區放 Logo 和倒數 ===== */
