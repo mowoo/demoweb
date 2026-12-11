@@ -40,7 +40,7 @@
   const cdA=()=>`<div class="cdm A"><span>距離2027還有</span>${cdUnits.map((k,j)=>`<b data-cd="${k}">00</b><span>${'日時分秒'[j]}</span>`).join('')}</div>`;
   const cdB=()=>`<div class="cdm B"><em>距離2027還有</em>${cdUnits.map((k,j)=>`<b data-cd="${k}">00</b><span>${'日時分秒'[j]}</span>`).join('')}</div>`;
   const UI={
-    'xmas-B':()=>icons()+marq(),
+    'xmas-B':()=>icons(),   // 跑馬燈拿掉：官網手機版的 Hakka Today 列在導覽下方
     'xmas-A':()=>icons('s')+marq('a'),
     'ny-A':()=>icons()+cdA(),
     'ny-B':()=>icons()+cdB()
@@ -123,7 +123,7 @@
     g.fillStyle='#fff';
     g.beginPath();g.arc(68,150,92,0,7);g.fill();
     g.beginPath();g.arc(180,143,17,0,7);g.fill();
-    const w=v('wtree','xmas-B'); if(w){for(let x=188,i=0;x<W+10;x+=21,i++){const k=.62*(1+.14*Math.sin(t*3.1-i*.55));g.drawImage(w.img,x,GROUND+2-w.h*k,w.w*.62,w.h*k)}}
+    const w=v('wtree','xmas-B'); if(w){for(let x=170,i=0;x<W+10;x+=27,i++){const k=1.75*(1+.1*Math.sin(t*3.1-i*.55));g.drawImage(w.img,x,GROUND+2-w.h*k,w.w*1.6,w.h*k)}}
     g.fillStyle='#fff'; g.fillRect(0,GROUND,W,H-GROUND);
     if(words)g.drawImage(words,8,72,103,68.7);
     at(108,18,.68,654,15,()=>{rotAt(v('tree_big','xmas-B'),713.5,194,Math.sin(t*1.15)*.05);rotAt(v('tree_small','xmas-B'),773.5,198,Math.sin(t*1.15)*.05)});
@@ -138,10 +138,9 @@
       const h=v('ls_hat','xmas-B');if(h)rotAt(h,h.x+h.w*.65,h.y+h.h*.85,Math.sin(t*2.1)*.07);
       g.restore();
     });
-    at(219,47,.47,1250,20,()=>{kind('house','xmas-B').forEach((s,i)=>{
+    at(176,GROUND-49,.62,1250,20,()=>{kind('house','xmas-B').forEach((s,i)=>{
       const k=1+.09*Math.sin(t*3-i*.62)+.035*Math.sin(t*5.3-i*1.1),sx=1-(k-1)*.45;
       g.save();g.translate(s.x+s.w/2,s.y+s.h);g.scale(sx,k);g.drawImage(s.img,-s.w/2,-s.h,s.w,s.h);g.restore()})});
-    g.fillStyle='#fff'; g.beginPath(); g.roundRect(215,81,170,24,12); g.fill();
     logo(12,7,.52);
     snow(flakesB,t,dt,GROUND);
   }
